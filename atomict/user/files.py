@@ -11,19 +11,27 @@ def upload_single_file(
     api_root: str = None,
     token: str = None,
 ):
-    payload = {}
+    base_name = os.path.basename(full_path)
+    users_name = file_name or base_name
 
-    if file_name:
-        payload['users_name'] = file_name
-    else:
-        payload['users_name'] = os.path.basename(full_path)
+    payload = {'users_name': users_name}
 
     if project_id:
         payload['project_id'] = project_id
 
+    # Send bytes, not the open handle: post() retries, and requests reads a
+    # handle to EOF on the first attempt, so every retry would upload an
+    # empty file.
     with open(full_path, "rb") as f:
-        result = post("user/file_upload/", files={file_name: f}, payload=payload, api_root=api_root, token=token)
-        return result
+        data = f.read()
+
+    return post(
+        "user/file_upload/",
+        files={users_name: (base_name, data)},
+        payload=payload,
+        api_root=api_root,
+        token=token,
+    )
 
 
 def download_file(user_upload_id: str, destination_path: str, *, api_root: str = None, token: str = None):
