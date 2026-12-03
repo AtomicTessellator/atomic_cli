@@ -1,4 +1,5 @@
 # cli/core/client.py
+import contextlib
 import logging
 import os
 import sys
@@ -88,10 +89,8 @@ class APIClient:
             sys.exit(1)
         except httpx.HTTPStatusError as e:
             error_data = {}
-            try:
+            with contextlib.suppress(ValueError):
                 error_data = e.response.json()
-            except ValueError:
-                pass
 
             # TODO: standardize error message responses
             if isinstance(error_data, dict):

@@ -65,10 +65,7 @@ def format_task_status(task: Dict[str, Any]) -> Table:
     }
 
     for label, field in fields.items():
-        if callable(field):
-            value = field(task)
-        else:
-            value = task.get(field, "N/A")
+        value = field(task) if callable(field) else task.get(field, "N/A")
         task_info.add_row(label, str(value))
 
     return task_info

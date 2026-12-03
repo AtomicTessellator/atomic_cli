@@ -21,6 +21,5 @@ def environment_check(required_env_keys: Optional[List[str]] = None):
             raise ValueError(f"{k} is not set")
 
     auth_creds = [os.environ.get("AT_USER"), os.environ.get("AT_PASS")]
-    if None in auth_creds:
-        if os.environ.get("AT_TOKEN") in ["", None]:
-            raise ValueError("No authentication credentials found, please set AT_USER and AT_PASS or AT_TOKEN")
+    if None in auth_creds and os.environ.get("AT_TOKEN") in ["", None]:
+        raise ValueError("No authentication credentials found, please set AT_USER and AT_PASS or AT_TOKEN")

@@ -19,10 +19,7 @@ def write_traj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, meta
     from ase.io.trajectory import TrajectoryWriter
 
     # Single atoms case - convert to list
-    if isinstance(atoms, Atoms):
-        atoms_list = [atoms]
-    else:
-        atoms_list = atoms
+    atoms_list = [atoms] if isinstance(atoms, Atoms) else atoms
 
     # Use TrajectoryWriter for better control over properties
     with TrajectoryWriter(filename, mode='w', properties=properties) as traj:

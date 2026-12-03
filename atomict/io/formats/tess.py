@@ -169,10 +169,7 @@ def write_tess(
     # Enable numpy array serialization
     m.patch()
 
-    if isinstance(atoms, Atoms):
-        frames_list = [atoms]
-    else:
-        frames_list = list(atoms)
+    frames_list = [atoms] if isinstance(atoms, Atoms) else list(atoms)
 
     compression_mode = (compression or 'none').lower()
     if compression_mode not in {'none', 'zlib', 'lz4'}:
@@ -301,18 +298,11 @@ def write_tess(
             frame_dict['custom_arrays'] = custom_arrays
         return cast(bytes, msgpack.packb(frame_dict, use_bin_type=True))
 
-    if isinstance(filename, (str, os.PathLike)):
-        f_ctx = open(filename, 'wb', buffering=1024*1024)
-        f_to_close = True
-    else:
-        f_ctx = filename
-        f_to_close = False
-
     with contextlib.ExitStack() as stack:
-        if f_to_close:
-            f = stack.enter_context(f_ctx)
+        if isinstance(filename, (str, os.PathLike)):
+            f = stack.enter_context(open(filename, 'wb', buffering=1024*1024))
         else:
-            f = f_ctx
+            f = filename
 
         frame_offsets: List[Tuple[int, int]] = []
         uncompressed_lengths: List[int] = []
@@ -406,19 +396,11 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
     # Enable numpy array deserialization
     m.patch()
 
-    # Manage file context
-    if isinstance(filename, (str, os.PathLike)):
-        f_ctx = open(filename, 'rb')
-        f_to_close = True
-    else:
-        f_ctx = filename
-        f_to_close = False
-
     with contextlib.ExitStack() as stack:
-        if f_to_close:
-            f = stack.enter_context(f_ctx)
+        if isinstance(filename, (str, os.PathLike)):
+            f = stack.enter_context(open(filename, 'rb'))
         else:
-            f = f_ctx
+            f = filename
 
         # Determine view and size
         mm: Any = None

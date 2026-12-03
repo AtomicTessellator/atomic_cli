@@ -17,10 +17,7 @@ def write_atraj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, met
     m.patch()
 
     # Single atoms case - convert to list
-    if isinstance(atoms, Atoms):
-        atoms_list = [atoms]
-    else:
-        atoms_list = atoms
+    atoms_list = [atoms] if isinstance(atoms, Atoms) else atoms
 
     # Create container for the trajectory data
     traj_data = {
