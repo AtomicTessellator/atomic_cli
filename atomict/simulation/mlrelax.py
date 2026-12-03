@@ -2,7 +2,7 @@ from typing import Union
 
 from atomict.api import get, post
 from atomict.infra.distwork.task import SimulationAction
-from atomict.simulation.models import MODEL_ORB_V3_CONSERVATIVE, MODEL_ESEN_30M_OAM, MODEL_UMA
+from atomict.simulation.models import MODEL_UMA_S_1P1
 
 COMPUTATION_TYPE_RELAXATION = 0
 COMPUTATION_TYPE_SINGLE_POINT = 1
@@ -52,7 +52,7 @@ def create_mlrelaxation(
     description: str = None,
     computation_type: int = COMPUTATION_TYPE_RELAXATION,
     f_max: float = None,
-    model: int = MODEL_ESEN_30M_OAM,
+    model: int = MODEL_UMA_S_1P1,
     calculator: Union[int, None] = None,
     extra_simulation_kwargs: dict = None,
     *,
