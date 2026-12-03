@@ -1,5 +1,5 @@
 # cli/commands/task.py
-from typing import Optional
+from typing import Any, Dict, Optional
 
 import click
 from rich.console import Console
@@ -59,7 +59,7 @@ def cancel(id: str):
 )
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
-def get(
+def get(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = "-created_at",
@@ -72,7 +72,7 @@ def get(
     When no ID is provided, lists all tasks with optional filtering and ordering.
     """
     client = get_client()
-    params = {"depth": 2}
+    params: Dict[str, Any] = {"depth": 2}
 
     if id:
         result = client.get(f"/api/tasks/{id}/")
@@ -80,7 +80,7 @@ def get(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]Task Details[/bold]"))
+        console.print(Panel.fit("[bold]Task Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Type: {result.get('task_type', 'N/A')}")
         console.print(f"Model Name: {result.get('model_name', 'N/A')}")

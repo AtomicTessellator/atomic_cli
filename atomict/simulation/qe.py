@@ -1,3 +1,5 @@
+from typing import Optional
+
 from atomict.api import delete, get, post
 
 
@@ -5,8 +7,8 @@ def create_simulation(
     project_id: str,
     input_file: str,
     action: str,
-    name: str = None,
-    description: str = None,
+    name: Optional[str] = None,
+    description: Optional[str] = None,
     **kwargs,
 ) -> dict:
 
@@ -30,11 +32,6 @@ def create_simulation(
     )
 
     return result
-
-
-def get_simulation_by_name(name: str) -> dict:
-    result = get(f"api/qe-simulation/?name={name}")
-    return result["results"][0]
 
 
 def get_simulation(simulation_id: str):

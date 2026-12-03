@@ -8,10 +8,10 @@ from rich.console import Console
 
 from atomict.__version__ import __version__
 from atomict.cli.commands import login, token, user, workspace
-from .commands import k8s, project, task, traj, upload, convert
+
+from .commands import convert, k8s, project, task, traj, upload
 from .commands.exploration import soec, sqs
 from .commands.simulation import fhiaims, kpoint, qe
-
 
 logger = logging.getLogger(__name__)
 console = Console()

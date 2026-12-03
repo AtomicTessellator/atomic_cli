@@ -1,14 +1,14 @@
-from typing import Union
+from typing import Optional, Union
 
 from atomict.api import get, post
 from atomict.infra.distwork.task import SimulationAction
-from atomict.simulation.models import MODEL_ORB_V3_CONSERVATIVE, MODEL_ESEN_30M_OAM, MODEL_UMA
+from atomict.simulation.models import MODEL_UMA_S_1P1
 
 COMPUTATION_TYPE_RELAXATION = 0
 COMPUTATION_TYPE_SINGLE_POINT = 1
 
 
-def get_mlrelax(id: str, *, api_root: str = None, token: str = None, **params):
+def get_mlrelax(id: str, *, api_root: Optional[str] = None, token: Optional[str] = None, **params):
     """
     Get MLRelaxation
 
@@ -29,8 +29,8 @@ def associate_user_upload_with_mlrelaxation(
     user_upload_id: str,
     mlrelax_id: str,
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
 ):
     """
     Associate a user upload with a MLRelaxation
@@ -44,20 +44,20 @@ def associate_user_upload_with_mlrelaxation(
     return result
 
 
-def create_mlrelaxation(
+def create_mlrelaxation(  # noqa: PLR0913
     project_id: str,
     source_geometry_id: str,
     action: SimulationAction,
-    name: str = None,
-    description: str = None,
+    name: Optional[str] = None,
+    description: Optional[str] = None,
     computation_type: int = COMPUTATION_TYPE_RELAXATION,
-    f_max: float = None,
-    model: int = MODEL_ESEN_30M_OAM,
+    f_max: Optional[float] = None,
+    model: int = MODEL_UMA_S_1P1,
     calculator: Union[int, None] = None,
-    extra_simulation_kwargs: dict = None,
+    extra_simulation_kwargs: Optional[dict] = None,
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
 ):
     """
     Create a MLRelaxation
@@ -98,7 +98,7 @@ def create_mlrelaxation(
     return result
 
 
-def get_mlrelax_files(mlrelax_id: str, *, api_root: str = None, token: str = None):
+def get_mlrelax_files(mlrelax_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """
     Get the files associated with a MLRelaxation
     """

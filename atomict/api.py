@@ -1,25 +1,38 @@
 import json
-import os
 import logging
+import os
+from typing import Any, Optional, Union
 
 import requests
 from requests.exceptions import (
-    HTTPError,
     ConnectionError,
+    HTTPError,
     Timeout,
 )
-from tenacity import retry, stop_after_attempt, stop_after_delay, wait_exponential, after_log, retry_if_exception_type, retry_if_exception, before_sleep_log
+from tenacity import (
+    after_log,
+    before_sleep_log,
+    retry,
+    retry_if_exception,
+    retry_if_exception_type,
+    stop_after_attempt,
+    stop_after_delay,
+    wait_exponential,
+)
 
 from atomict.exceptions import APIValidationError, PermissionDenied
 from atomict.utils.tenacity import before_log
-
 
 logger = logging.getLogger(__name__)
 
 
 def is_http_5xx_error(exception):
     """These are the HTTP errors that we should attempt to retry on."""
-    return isinstance(exception, HTTPError) and 500 <= exception.response.status_code < 600
+    return (
+        isinstance(exception, HTTPError)
+        and exception.response is not None
+        and 500 <= exception.response.status_code < 600
+    )
 
 
 @retry(
@@ -30,7 +43,7 @@ def is_http_5xx_error(exception):
     after=after_log(logger, logging.INFO),
     before_sleep=before_sleep_log(logger, logging.WARNING),
 )
-def get(path: str, api_root: str = None, token: str = None):
+def get(path: str, api_root: Optional[str] = None, token: Optional[str] = None) -> Any:
     api_root = api_root or os.environ.get("AT_SERVER", "https://api.atomictessellator.com")
     token = token or os.environ.get("AT_TOKEN")
     headers = {"Accept": "application/json", "Content-Type": "application/json"}
@@ -48,7 +61,7 @@ def get(path: str, api_root: str = None, token: str = None):
         # This is truely hideous, an error can take many forms, not just permission denied
         # This really needs to be cleaned up
         # This hack about the paths is because the task object is special case where it has a legitimate
-        # field called "error" - 
+        # field called "error" -
         # We need to standardize a response type from the server, likely the django rest framework response
         if "error" in resp and resp["error"] is not None and "api/tasks/" not in path:
             raise PermissionDenied(resp["error"])
@@ -74,17 +87,19 @@ def get(path: str, api_root: str = None, token: str = None):
     after=after_log(logger, logging.INFO),
     before_sleep=before_sleep_log(logger, logging.WARNING),
 )
-def post(path: str, payload: dict, files=None, extra_headers={}, api_root: str = None, token: str = None):
+def post(path: str, payload: dict, files=None, extra_headers=None, api_root: Optional[str] = None, token: Optional[str] = None) -> Any:  # noqa: PLR0912, PLR0913
     # Jesus christ this logic needs cleaning up
+    extra_headers = extra_headers or {}
     if not files and "Content-Type" not in extra_headers:
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
     else:
         headers = {}
 
+    data: Union[dict, str] = payload
     if extra_headers:
         if "Content-Type" in extra_headers:
             headers["Content-Type"] = extra_headers["Content-Type"]
-            payload = json.dumps(payload)
+            data = json.dumps(payload)
         else:
             headers.update(extra_headers)
 
@@ -96,10 +111,10 @@ def post(path: str, payload: dict, files=None, extra_headers={}, api_root: str =
 
     if files is not None:
         response = requests.post(
-            f"{api_root}/{path}", data=payload, headers=headers, files=files, timeout=120
+            f"{api_root}/{path}", data=data, headers=headers, files=files, timeout=120
         )
     else:
-        response = requests.post(f"{api_root}/{path}", data=payload, headers=headers, timeout=120)
+        response = requests.post(f"{api_root}/{path}", data=data, headers=headers, timeout=120)
 
     if response.status_code in [requests.codes.ok, requests.codes.created]:
         resp = response.json()
@@ -125,7 +140,7 @@ def post(path: str, payload: dict, files=None, extra_headers={}, api_root: str =
     after=after_log(logger, logging.INFO),
     before_sleep=before_sleep_log(logger, logging.WARNING),
 )
-def patch(path: str, payload: dict, api_root: str = None, token: str = None):
+def patch(path: str, payload: dict, api_root: Optional[str] = None, token: Optional[str] = None) -> Any:
     payload_enc = json.dumps(payload)
     headers = {"Content-Type": "application/json"}
 
@@ -160,7 +175,7 @@ def patch(path: str, payload: dict, api_root: str = None, token: str = None):
     after=after_log(logger, logging.INFO),
     before_sleep=before_sleep_log(logger, logging.WARNING),
 )
-def delete(path: str, api_root: str = None, token: str = None):
+def delete(path: str, api_root: Optional[str] = None, token: Optional[str] = None) -> Any:
     headers = {}
 
     api_root = api_root or os.environ.get("AT_SERVER", "https://api.atomictessellator.com")

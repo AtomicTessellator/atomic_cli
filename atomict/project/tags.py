@@ -40,9 +40,3 @@ def create_project_tag(project_id: str, tag_id: str) -> dict:
         extra_headers={"Content-Type": "application/json"},
     )
     return response
-
-
-def project_tag_exists(project_id: str, tag_id: str) -> bool:
-    response = get(f"api/project-tag-project/?project={project_id}&project_tag={tag_id}")
-
-    return response['count'] > 0

@@ -5,8 +5,10 @@ def get_sh(id: str, **params):
     """
     Get SH
     """
-    result = get(f"api/encoding-task/{id}/", params=params)
-    return result
+    query_string = '&'.join(f"{k}={v}" for k, v in params.items())
+    base_url = f"api/encoding-task/{id}/"
+    url = f"{base_url}?{query_string}" if query_string else base_url
+    return get(url)
 
 
 def associate_user_upload_with_sh(user_upload_id: str, sh_id: str):

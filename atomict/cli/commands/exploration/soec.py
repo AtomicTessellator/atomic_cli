@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Any, Dict, Optional
 
 import click
 from rich.console import Console
@@ -23,7 +23,7 @@ def soecexploration_group():
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get(
+def get(  # noqa: PLR0912, PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -41,7 +41,7 @@ def get(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]EA Exploration Details[/bold]"))
+        console.print(Panel.fit("[bold]EA Exploration Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Name: {result.get('name', 'N/A')}")
         if result.get("task"):
@@ -153,7 +153,7 @@ CALCULATOR_MAP = {
     "--launch", is_flag=True, help="Launch the exploration immediately"
 )
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
-def create(
+def create(  # noqa: PLR0913
     name: Optional[str],
     calculator: str,
     strains: tuple,
@@ -169,6 +169,7 @@ def create(
 
     data = {
         "calculator": CALCULATOR_MAP[calculator.lower()],
+        "action": "LAUNCH" if launch else "DRAFT",
     }
     if strains:
         data["strains_list"] = list(strains)
@@ -182,9 +183,6 @@ def create(
         data["source_geometry_id"] = source_geometry
 
     result = client.post("/api/ea-exploration/", data=data)
-
-    if launch:
-        client.post(f"/api/ea-exploration/{result['id']}/launch_stage1/", data={})
 
     if json_output:
         console.print_json(data=result)
@@ -214,7 +212,7 @@ def delete(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_sample(
+def get_sample(  # noqa: PLR0912, PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -232,7 +230,7 @@ def get_sample(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SOEC Sample Details[/bold]"))
+        console.print(Panel.fit("[bold]SOEC Sample Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(
             f"Exploration: {result['exploration'].get('name', 'N/A')} ({result['exploration']['id']})"
@@ -311,7 +309,7 @@ def get_sample(
 @click.option("--strain", type=float, help="Strain value applied to the sample")
 @click.option("--matrix", type=int, help="Strain matrix index")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
-def create_sample(
+def create_sample(  # noqa: PLR0913
     exploration: str,
     simulation: Optional[str] = None,
     mlrelax: Optional[str] = None,
@@ -323,7 +321,7 @@ def create_sample(
     client = get_client()
     console = Console()
 
-    data = {"exploration_id": exploration}
+    data: Dict[str, Any] = {"exploration_id": exploration}
     if simulation:
         data["simulation_id"] = simulation
     if mlrelax:
@@ -360,7 +358,7 @@ def delete_sample(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_analysis(
+def get_analysis(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -378,7 +376,7 @@ def get_analysis(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SOEC Analysis Details[/bold]"))
+        console.print(Panel.fit("[bold]SOEC Analysis Details[/bold]"))
         console.print(f"ID: {result['id']}")
         # console.print(f"Exploration: {result['exploration'].get('name', 'N/A')} ({result['exploration']['id']})")
         console.print(f"Exploration: {result['exploration']}")
@@ -519,7 +517,7 @@ def delete_analysis_file(id: str):
 @click.option("--ordering", help="Field to order results by")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_analysis_file(
+def get_analysis_file(  # noqa: PLR0913
     id: Optional[str] = None,
     analysis: Optional[str] = None,
     file_id: Optional[str] = None,
@@ -540,7 +538,7 @@ def get_analysis_file(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SOEC Analysis File Details[/bold]"))
+        console.print(Panel.fit("[bold]SOEC Analysis File Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Analysis: {result['analysis']}")
         console.print(f"File: {result.get('user_upload', {}).get('id')}")

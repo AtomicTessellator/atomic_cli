@@ -1,66 +1,65 @@
-from unittest.mock import patch, MagicMock
+import json
+
 import pytest
-from atomict.cli.core.client import get_client
+from click.testing import CliRunner
+
+from atomict.cli.main import cli
+
+EMPTY_PAGE = {"count": 0, "next": None, "results": []}
 
 
 @pytest.fixture
-def mock_config():
-    with patch('atomict.cli.core.client.Config') as MockConfig:
-        config = MockConfig.return_value
-        # Set initial instance attributes
-        config.username = 'testuser'
-        config.password = 'testpass'
-        config.token = None
-        # Mock the methods
-        config.ensure_auth = MagicMock()
-        config.save_token = MagicMock()
-        yield config
+def server(fake_server):
+    fake_server.respond("GET", "/api/project/", EMPTY_PAGE)
+    return fake_server
 
 
-@pytest.fixture
-def mock_client():
-    with patch('atomict.cli.core.client.APIClient') as mock:
-        client = mock.return_value
-        client.post = MagicMock()
-        client.set_token = MagicMock()
-        client.set_auth = MagicMock()
-        client.auth = MagicMock()
-        yield client
+def _run(*args, input=None):
+    return CliRunner().invoke(cli, list(args), input=input)
 
 
-def test_get_client_with_existing_token(mock_config, mock_client):
-    # Setup
-    mock_config.token = 'existing_token'
-    
-    # Execute
-    client = get_client()
-    
-    # Assert
-    mock_client.post.assert_not_called()
-    mock_config.ensure_auth.assert_not_called()
+def test_prompts_for_credentials_when_no_token_is_saved(server, saved_token):
+    server.respond("POST", "/api-auth/", {"token": "new-token"})
+
+    result = _run("project", "get", input="atomict\nsecret\n")
+
+    assert result.exit_code == 0, result.output
+    (login,) = server.requests_to("POST", "/api-auth/")
+    assert login["json"] == {"username": "atomict", "password": "secret"}
+    (listing,) = server.requests_to("GET", "/api/project/")
+    assert listing["headers"]["Authorization"] == "Token new-token"
+    assert saved_token() == "new-token"
 
 
-def test_get_client_auth_flow(mock_config, mock_client):
-    # Setup
-    mock_config.token = None
-    mock_config.username = 'testuser'
-    mock_config.password = 'testpass'
-    mock_client.auth.return_value = {'token': 'new_token'}
-    mock_client._token = None  # Add this! We need to ensure the token is None
-    
-    # Create a new mock for the APIClient class itself
-    with patch('atomict.cli.core.client.APIClient') as MockAPIClient:
-        # Configure the mock to return our mock_client when instantiated with our config
-        MockAPIClient.return_value = mock_client
-        
-        # Execute
-        client = get_client()
+def test_uses_env_credentials_without_prompting(server, saved_token, monkeypatch):
+    monkeypatch.setenv("AT_USER", "env-user")
+    monkeypatch.setenv("AT_PASS", "env-pass")
+    server.respond("POST", "/api-auth/", {"token": "env-token"})
 
-        # Assert
-        mock_client.set_token.assert_called_once_with('new_token')
-        mock_client.auth.assert_called_once_with()
-        mock_config.save_token.assert_called_once_with('new_token')
-        mock_client.set_token.assert_called_once_with('new_token')
+    result = _run("project", "get")
 
-        # Verify APIClient was constructed with our config
-        MockAPIClient.assert_called_once_with(config=mock_config)
+    assert result.exit_code == 0, result.output
+    assert "Enter your" not in result.output
+    assert server.requests_to("POST", "/api-auth/")[0]["json"] == {"username": "env-user", "password": "env-pass"}
+    assert saved_token() == "env-token"
+
+
+def test_reuses_saved_token_without_logging_in(server, config_file):
+    config_file.write_text(json.dumps({"token": "saved-token"}))
+
+    result = _run("project", "get")
+
+    assert result.exit_code == 0, result.output
+    assert server.requests_to("POST", "/api-auth/") == []
+    assert server.requests_to("GET", "/api/project/")[0]["headers"]["Authorization"] == "Token saved-token"
+
+
+def test_rejected_credentials_exit_without_saving_a_token(server, saved_token):
+    server.respond("POST", "/api-auth/", {"error": "Invalid credentials"}, status=401)
+
+    result = _run("project", "get", input="atomict\nwrong\n")
+
+    assert result.exit_code == 1
+    assert "Authentication failed" in result.stderr
+    assert server.requests_to("GET", "/api/project/") == []
+    assert saved_token() is None

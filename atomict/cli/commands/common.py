@@ -1,11 +1,11 @@
-from typing import Any, Callable, List, Optional, Tuple
+from typing import Any, Callable, List, Optional, Sequence, Tuple
 
 from rich.box import ASCII_DOUBLE_HEAD
 from rich.table import Table
 
 
-def create_table(
-    columns: List[Tuple[str, str, Optional[Callable]]],
+def create_table(  # noqa: PLR0913
+    columns: Sequence[Tuple[str, str, Optional[Callable]]],
     items: List[dict],
     *,
     title: Optional[str] = None,

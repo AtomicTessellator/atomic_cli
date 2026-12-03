@@ -1,7 +1,7 @@
 from enum import Enum
+from typing import Optional
 
 from atomict.api import get, patch
-from atomict.exceptions import UserTaskAbortException
 
 
 class SimulationAction(Enum):
@@ -19,29 +19,19 @@ class TaskStatus(Enum):
     USER_ABORTED = 6
 
 
-def get_task(task_id: str, *, api_root: str = None, token: str = None):
+def get_task(task_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None):
     return get(f"api/tasks/{task_id}/", api_root=api_root, token=token)
 
 
-def task_should_abort(task_id: str, *, api_root: str = None, token: str = None) -> bool:
-    task = get_task(task_id, api_root=api_root, token=token)
-    return task["user_aborted_flag"]
-
-
-def except_on_user_abort(task_id: str, *, api_root: str = None, token: str = None):
-    if task_should_abort(task_id, api_root=api_root, token=token):
-        raise UserTaskAbortException(f"User aborted task {task_id}")
-
-
-def update_task_status(
+def update_task_status(  # noqa: PLR0913
     task_id: str,
-    status: TaskStatus = None,
-    error_msg: str = None,
-    percent: int = None,
-    progress_indeterminate: bool = None,
+    status: Optional[TaskStatus] = None,
+    error_msg: Optional[str] = None,
+    percent: Optional[int] = None,
+    progress_indeterminate: Optional[bool] = None,
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
     **kwargs,
 ):
     payload = dict(kwargs)

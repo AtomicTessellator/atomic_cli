@@ -1,9 +1,10 @@
 import logging
+
 import ase.io
 import spglib
-from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
+from ase import Atoms
 from pymatgen.core import Structure
-
+from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 
 logger = logging.getLogger(__name__)
 
@@ -11,33 +12,33 @@ logger = logging.getLogger(__name__)
 class CIFAnalyzer:
     def __init__(self, file_path):
         self.file_path = file_path
-        self.atoms = None
-        self._load_structure()
+        self.atoms = self._load_structure()
 
-    def _load_structure(self):
+    def _load_structure(self) -> Atoms:
         try:
-            self.atoms = ase.io.read(self.file_path, format='cif')
-            if self.atoms is None:
-                raise ValueError('Could not parse CIF file structure')
+            atoms = ase.io.read(self.file_path, format='cif')
         except Exception as e:
             raise ValueError(f'Not a valid CIF file: {str(e)}')
+        if not isinstance(atoms, Atoms):
+            raise ValueError('Not a valid CIF file: Could not parse CIF file structure')
+        return atoms
 
     def analyze(self):
         """Performs complete analysis of the CIF structure"""
         analysis = {}
-        
+
         # Basic structure info
         analysis.update(self._get_basic_info())
-        
+
         # Cell parameters
         analysis.update(self._get_cell_parameters())
-        
+
         # Atomic information
         analysis.update(self._get_atomic_info())
-        
+
         # Symmetry analysis
         analysis.update(self._get_symmetry_info())
-        
+
         return analysis
 
     def _get_basic_info(self):
@@ -47,12 +48,12 @@ class CIFAnalyzer:
         except Exception as e:
             info['chemical_formula'] = 'Unknown'
             logger.warning(f'Could not determine chemical formula: {str(e)}')
-        
+
         try:
             info['volume'] = float(self.atoms.get_volume())
         except Exception:
             info['volume'] = None
-            
+
         return info
 
     def _get_cell_parameters(self):
@@ -82,13 +83,13 @@ class CIFAnalyzer:
                 'cell': self.atoms.cell.tolist(),
                 'pbc': self.atoms.pbc.tolist()
             }
-            
+
             # Get unique elements and their counts
             unique_elements = {}
             for symbol in self.atoms.get_chemical_symbols():
                 unique_elements[symbol] = unique_elements.get(symbol, 0) + 1
             info['element_counts'] = unique_elements
-            
+
             return info
         except Exception as e:
             logger.warning(f'Could not get complete atomic information: {str(e)}')
@@ -107,20 +108,20 @@ class CIFAnalyzer:
             cell = (self.atoms.cell, self.atoms.get_scaled_positions(), self.atoms.numbers)
             dataset = spglib.get_symmetry_dataset(cell, symprec=1e-5)
             primitive_cell = spglib.find_primitive(cell, symprec=1e-5)
-            
+
             if dataset:
                 unique_equiv = set(dataset.equivalent_atoms)
                 wyckoff_multiplicities = {
                     letter: list(dataset.wyckoffs).count(letter)
                     for letter in set(dataset.wyckoffs)
                 }
-                
+
                 # Convert ASE atoms to pymatgen Structure for SpacegroupAnalyzer
                 lattice = self.atoms.get_cell()
                 species = self.atoms.get_chemical_symbols()
                 coords = self.atoms.get_scaled_positions()
                 structure = Structure(lattice, species, coords)
-                
+
                 # Now use SpacegroupAnalyzer with the pymatgen Structure
                 analyzer = SpacegroupAnalyzer(structure)
                 bravais = analyzer.get_lattice_type()
@@ -144,5 +145,5 @@ class CIFAnalyzer:
                 return symmetry_info
         except Exception as e:
             logger.warning(f'Could not determine symmetry information: {str(e)}')
-        
+
         return {'symmetry': None}

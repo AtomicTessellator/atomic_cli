@@ -39,7 +39,8 @@ def test_large_atoms_per_frame_tess(tmp_path):
     pytest.importorskip("msgpack")
     pytest.importorskip("msgpack_numpy")
     from ase.io import read as ase_read
-    from atomict.io.trajectory import TrajectoryWriter, TrajectoryReader
+
+    from atomict.io.trajectory import TrajectoryReader, TrajectoryWriter
 
     cif_path = _repo_root() / 'tests' / 'fixtures' / 'Al.cif'
     unit = ase_read(str(cif_path))
@@ -64,7 +65,8 @@ def test_large_atoms_per_frame_atraj(tmp_path):
     pytest.importorskip("msgpack")
     pytest.importorskip("msgpack_numpy")
     from ase.io import read as ase_read
-    from atomict.io.trajectory import TrajectoryWriter, TrajectoryReader
+
+    from atomict.io.trajectory import TrajectoryReader, TrajectoryWriter
 
     cif_path = _repo_root() / 'tests' / 'fixtures' / 'Al.cif'
     unit = ase_read(str(cif_path))
