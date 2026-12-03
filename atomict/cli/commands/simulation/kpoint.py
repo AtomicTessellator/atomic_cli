@@ -41,7 +41,7 @@ def get(  # noqa: PLR0912, PLR0913
     if id:
         simulation = client.get(f"/api/kpoint-simulation/{id}/")
         if json_output:
-            console.print_json(data=simulation, params=params)
+            console.print_json(data=simulation)
             return
 
         # Format single simulation output
