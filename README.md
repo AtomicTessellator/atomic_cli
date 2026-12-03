@@ -14,9 +14,24 @@ pip install --upgrade setuptools pip wheel
 
 ## Installation for devs
 ```
-# installs linting and formatting tools with some general defaults
+# installs pytest, ruff and tox
 pip install -e ".[dev]"
 ```
+
+## Running tests
+Tests run with tox, which builds the package, installs it into a clean
+environment, and runs pytest against the installed copy rather than the
+source folder.
+
+```
+tox                                           # Python 3.10-3.13, plus lint
+tox -e 3.12                                   # one Python version
+tox -e 3.12 -- tests/unit/atomict/io -k tess  # extra args go to pytest
+tox -e lint                                   # ruff only
+ruff check --fix atomict tests                # auto-fix lint findings
+```
+
+Python versions that aren't installed are downloaded automatically by tox-uv.
 
 Enable verbose logging for debugging:
 
