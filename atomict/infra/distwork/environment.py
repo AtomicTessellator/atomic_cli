@@ -1,8 +1,8 @@
 import os
-from typing import List
+from typing import List, Optional
 
 
-def environment_check(required_env_keys: List[str] = []):
+def environment_check(required_env_keys: Optional[List[str]] = None):
     """
     Check if the environment is set up correctly.
 
@@ -14,7 +14,7 @@ def environment_check(required_env_keys: List[str] = []):
         ValueError: If the AT_USER and AT_PASS or AT_TOKEN are not set.
         ValueError: If the AT_SERVER is not set.
     """
-    expected_env_keys = ["AT_SERVER", *required_env_keys]
+    expected_env_keys = ["AT_SERVER", *(required_env_keys or [])]
 
     for k in expected_env_keys:
         if os.environ.get(k) in ["", None]:
