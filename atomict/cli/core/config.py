@@ -2,10 +2,9 @@
 import json
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Tuple
 
 import click
-from rich.prompt import Prompt
 
 CONFIG_DIR = Path.home() / ".config" / "atomict"
 CONFIG_FILE = CONFIG_DIR / "config.json"
@@ -28,12 +27,13 @@ class Config:
             except json.JSONDecodeError:
                 click.secho("Warning: Invalid config file", fg="yellow", err=True)
 
-    def ensure_auth(self):
-        """Ensure we have authentication credentials"""
+    def credentials(self) -> Tuple[str, str]:
+        """Return (username, password) from AT_USER / AT_PASS, prompting for any that are unset."""
         if not self.username:
-            self.username = Prompt.ask("Enter your username")
+            self.username = click.prompt("Enter your username", err=True)
         if not self.password:
-            self.password = Prompt.ask("Enter your password", password=True)
+            self.password = click.prompt("Enter your password", hide_input=True, err=True)
+        return self.username, self.password
 
     def save_token(self, token: str):
         """Save token to config file"""

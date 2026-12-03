@@ -34,7 +34,7 @@ def handle_connection_errors(func):
 
 
 class APIClient:
-    def __init__(self, config: Config = None, base_url: str = "https://api.atomictessellator.com"):
+    def __init__(self, token: Optional[str] = None, base_url: str = "https://api.atomictessellator.com"):
         self.base_url = os.getenv("AT_SERVER", base_url)
         
         try:
@@ -53,14 +53,9 @@ class APIClient:
             
         self.params = {"limit": 20}
         self.client = httpx.Client(base_url=self.base_url, timeout=30.0)
-        self.username = None
-        self.password = None
         self._token = None
-        if config and config.username and config.password:
-            self.username = config.username
-            self.password = config.password
-        if config and config.token:
-            self.set_token(config.token)
+        if token:
+            self.set_token(token)
 
     @property
     def token(self) -> Optional[str]:
@@ -168,10 +163,29 @@ class APIClient:
         response = self.client.patch(path, json=data)
         return self._handle_response(response)
     
-    @handle_connection_errors
-    def auth(self, username: Union[str, None] = None, password: Union[str, None] = None) -> None:
-        """ Login via username and password """
-        return self.post("api-auth/", {"username": username or self.username, "password": password or self.password})
+    def login(self, username: str, password: str) -> str:
+        """Exchange credentials for an API token, use it for this client and return it.
+
+        Exits with an error message if the server does not issue a token.
+        """
+        response = self.post("api-auth/", {"username": username, "password": password})
+
+        redirect = response.get("redirect")
+        if redirect:
+            console.print(
+                f"[yellow]Login needs to be completed in a browser ({redirect}): {self.base_url}/login[/yellow]"
+            )
+            sys.exit(1)
+
+        token = response.get("token")
+        if not token:
+            console.print(
+                "[red]✗ Failed to authenticate (no token returned). Please check your credentials and/or environment variables.[/red]"
+            )
+            sys.exit(1)
+
+        self.set_token(token)
+        return token
 
     @handle_connection_errors
     def paginate(
@@ -202,24 +216,12 @@ class APIClient:
 
 
 def get_client() -> APIClient:
-    """Get a configured API client instance"""
+    """Return a client using the saved token, logging in and saving a new token if there is none."""
     config = Config()
-    client = APIClient(config=config)
+    client = APIClient(token=config.token)
 
-    if client._token:
-        return client
-    
-    config.ensure_auth()
-    client.set_auth(config.username, config.password)
-    response = client.auth()
-    token = response.get("token")
-    if token:
-        config.save_token(token)
-        client.set_token(token)
-    else:
-        console.print(
-            "[red]✗ Failed to authenticate (no token returned). Please check your credentials and/or environment variables.[/red]"
-        )
-        sys.exit(1)
+    if not client.token:
+        username, password = config.credentials()
+        config.save_token(client.login(username, password))
 
     return client
