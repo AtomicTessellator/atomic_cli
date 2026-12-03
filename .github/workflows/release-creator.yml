@@ -10,6 +10,10 @@ on:
       - '.github/**'
       - 'tests/**'
       - '.gitignore'
+
+permissions:
+  contents: read
+
 jobs:
   version:
     name: Check Version
