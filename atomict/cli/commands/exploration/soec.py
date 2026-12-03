@@ -169,6 +169,7 @@ def create(
 
     data = {
         "calculator": CALCULATOR_MAP[calculator.lower()],
+        "action": "LAUNCH" if launch else "DRAFT",
     }
     if strains:
         data["strains_list"] = list(strains)
@@ -182,9 +183,6 @@ def create(
         data["source_geometry_id"] = source_geometry
 
     result = client.post("/api/ea-exploration/", data=data)
-
-    if launch:
-        client.post(f"/api/ea-exploration/{result['id']}/launch_stage1/", data={})
 
     if json_output:
         console.print_json(data=result)

@@ -1,7 +1,6 @@
 from enum import Enum
 
 from atomict.api import get, patch
-from atomict.exceptions import UserTaskAbortException
 
 
 class SimulationAction(Enum):
@@ -21,16 +20,6 @@ class TaskStatus(Enum):
 
 def get_task(task_id: str, *, api_root: str = None, token: str = None):
     return get(f"api/tasks/{task_id}/", api_root=api_root, token=token)
-
-
-def task_should_abort(task_id: str, *, api_root: str = None, token: str = None) -> bool:
-    task = get_task(task_id, api_root=api_root, token=token)
-    return task["user_aborted_flag"]
-
-
-def except_on_user_abort(task_id: str, *, api_root: str = None, token: str = None):
-    if task_should_abort(task_id, api_root=api_root, token=token):
-        raise UserTaskAbortException(f"User aborted task {task_id}")
 
 
 def update_task_status(

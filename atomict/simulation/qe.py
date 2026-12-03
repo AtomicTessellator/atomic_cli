@@ -32,11 +32,6 @@ def create_simulation(
     return result
 
 
-def get_simulation_by_name(name: str) -> dict:
-    result = get(f"api/qe-simulation/?name={name}")
-    return result["results"][0]
-
-
 def get_simulation(simulation_id: str):
     """
     Get a Quantum Espresso simulation

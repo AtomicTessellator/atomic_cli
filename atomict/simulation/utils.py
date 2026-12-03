@@ -4,7 +4,6 @@ from ase.io import read
 import logging
 import os
 
-# from atomict.io.msgpack import load_msgpack_trajectory
 from atomict.io.formats.atraj import read_atraj
 from atomict.io.formats.tess import read_tess
 from atomict.io.fhiaims import read_aims_output

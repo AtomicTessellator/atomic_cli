@@ -194,18 +194,3 @@ def get_job(
         )
 
         console.print(table)
-
-
-# TBD: not supported
-# @k8s.command()
-@click.argument("id")
-def logs(id: str):
-    """Stream logs from a K8s job"""
-    client = get_client()
-
-    try:
-        # TODO:
-        for log_line in client.stream(f"/api/k8s-job/{id}/logs/"):
-            console.print(log_line.get("message", ""))
-    except KeyboardInterrupt:
-        console.print("\n[yellow]Stopped log streaming[/yellow]")

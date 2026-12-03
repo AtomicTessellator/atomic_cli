@@ -6,7 +6,3 @@ class APIValidationError(Exception):
 
 class PermissionDenied(Exception):
     pass
-
-
-class UserTaskAbortException(Exception):
-    pass
