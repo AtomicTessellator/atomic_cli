@@ -82,7 +82,7 @@ class LokiHandler(logging.Handler):
                         item = self.queue.get(timeout=timeout)
                         if item is not None:  # Skip sentinel values
                             batch.append(item)
-                    except:
+                    except Exception:
                         pass  # Queue.get timed out
 
                     # Check if we should flush
@@ -172,7 +172,7 @@ class LokiHandler(logging.Handler):
                 item = self.queue.get_nowait()
                 if item is not None:  # Skip sentinel values
                     remaining.append(item)
-            except:
+            except Exception:
                 break
         if remaining:
             self._send_batch(remaining)

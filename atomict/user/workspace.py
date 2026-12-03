@@ -51,7 +51,7 @@ def download_workspace(workspace_files, target_directory: str, *, api_root: str 
             if destination_dir:
                 os.makedirs(destination_dir, exist_ok=True)
 
-            with open(destination_path, "w") as f:
+            with open(destination_path, "w"):
                 pass # Will create a 0 byte file
         else:
             download_file(

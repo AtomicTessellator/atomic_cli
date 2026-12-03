@@ -347,10 +347,10 @@ def write_tess(
             current = initial
             for i in range(len(frames_list)):
                 packed = _pack_frame(i)
-                l = len(packed)
+                frame_len = len(packed)
                 f.write(packed)
-                frame_offsets.append((current, l))
-                current += l
+                frame_offsets.append((current, frame_len))
+                current += frame_len
 
         # Store static data in header (data that's the same for all frames)
         first_frame = frames_list[0]
@@ -402,8 +402,6 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
 
     import msgpack_numpy as m
     from ase import Atoms
-
-    from atomict.io.atoms import dict_to_atoms
 
     # Enable numpy array deserialization
     m.patch()
@@ -497,14 +495,10 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
         # Handle format version 4/5 with static data
         if format_version in {4, 5}:
             static_data = header.get('static_data', {})
-            unique_symbols = header['unique_symbols']
-            symbols_idx = static_data['symbols']
-            symbols = [unique_symbols[i] for i in symbols_idx]
             numbers = static_data['numbers']
             masses = static_data['masses']
             pbc = static_data['pbc']
             static_cell = static_data.get('cell')
-            cell_changes = static_data.get('cell_changes', True)
             static_tags = static_data.get('tags')
             static_init_charges = static_data.get('initial_charges')
             static_init_magmoms = static_data.get('initial_magmoms')
@@ -520,10 +514,6 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
                 template_atoms.set_initial_charges(static_init_charges)
             if static_init_magmoms is not None:
                 template_atoms.set_initial_magnetic_moments(static_init_magmoms)
-        else:
-            convert = dict_to_atoms
-            static_data = None
-            cell_changes = True
 
         # Process frames with minimal overhead
         if len(filtered_offsets) > 0:

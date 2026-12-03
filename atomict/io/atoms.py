@@ -215,7 +215,6 @@ def dict_to_atoms(data):
 
     # Cache lookups outside loop for speed
     unique_symbols = data['unique_symbols']
-    unique_symbols_array = np.asarray(unique_symbols, dtype=object)
     symbols_map = data['symbols']
     positions = data['positions']
     cells = data['cell']
