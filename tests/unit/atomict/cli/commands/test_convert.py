@@ -118,7 +118,7 @@ def test_read_error(runner, fixture_path, temp_dir, monkeypatch):
     result = runner.invoke(convert, [str(input_file), str(output_file)])
 
     assert result.exit_code == 0  # The command exits gracefully
-    assert "Unknown file type" in result.output
+    assert "Unknown file type" in " ".join(result.output.split())
 
     # Verify output file was not created
     assert not output_file.exists()
