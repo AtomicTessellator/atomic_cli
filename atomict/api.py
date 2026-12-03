@@ -27,7 +27,11 @@ logger = logging.getLogger(__name__)
 
 def is_http_5xx_error(exception):
     """These are the HTTP errors that we should attempt to retry on."""
-    return isinstance(exception, HTTPError) and 500 <= exception.response.status_code < 600
+    return (
+        isinstance(exception, HTTPError)
+        and exception.response is not None
+        and 500 <= exception.response.status_code < 600
+    )
 
 
 @retry(
