@@ -1,6 +1,6 @@
+import math
 import os
 import sys
-import math
 import time
 from typing import List, Tuple
 
@@ -123,25 +123,26 @@ def main():
 
     # Test random frame loading (3 frames)
     import random
+
     import numpy as np
     random.seed(42)
     random_indices_3 = sorted(random.sample(range(nframes), 3))
     print(f"\nTesting selective frame loading with 3 frames: {random_indices_3}")
     tess_random_atoms_3, _, tess_random_read_s_3 = _read_tess(tess_path, frames_indices=random_indices_3)
-    
+
     # Verify the loaded frames match the expected frames
     print(f"Loaded {len(tess_random_atoms_3)} frames (expected 3)")
     for i, idx in enumerate(random_indices_3):
         if not np.allclose(tess_random_atoms_3[i].get_positions(), tess_atoms[idx].get_positions()):
             raise ValueError(f"Frame {i} doesn't match expected frame {idx}")
     print("✓ Selective frame loading (3 frames) successful!")
-    
+
     # Test random frame loading (50 frames)
     random.seed(42)
     random_indices_50 = sorted(random.sample(range(nframes), 50))
-    print(f"\nTesting selective frame loading with 50 frames")
+    print("\nTesting selective frame loading with 50 frames")
     tess_random_atoms_50, _, tess_random_read_s_50 = _read_tess(tess_path, frames_indices=random_indices_50)
-    
+
     # Verify the loaded frames match the expected frames
     print(f"Loaded {len(tess_random_atoms_50)} frames (expected 50)")
     for i, idx in enumerate(random_indices_50):

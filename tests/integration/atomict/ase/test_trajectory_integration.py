@@ -21,9 +21,10 @@ def _make_atoms() -> 'ase.Atoms':
 
 def test_bfgs_writes_trajectory_traj(temp_dir):
     pytest.importorskip("ase")
-    from ase.optimize import BFGS
     from ase.calculators.emt import EMT
-    from atomict.io.trajectory import TrajectoryWriter, TrajectoryReader
+    from ase.optimize import BFGS
+
+    from atomict.io.trajectory import TrajectoryReader, TrajectoryWriter
 
     atoms = _make_atoms()
     atoms.calc = EMT()
@@ -42,9 +43,10 @@ def test_bfgs_writes_trajectory_tess(temp_dir):
     pytest.importorskip("msgpack")
     pytest.importorskip("msgpack_numpy")
     pytest.importorskip("ase")
-    from ase.optimize import BFGS
     from ase.calculators.emt import EMT
-    from atomict.io.trajectory import TrajectoryWriter, TrajectoryReader
+    from ase.optimize import BFGS
+
+    from atomict.io.trajectory import TrajectoryReader, TrajectoryWriter
 
     atoms = _make_atoms()
     atoms.calc = EMT()

@@ -41,7 +41,7 @@ def get(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SQS Exploration Details[/bold]"))
+        console.print(Panel.fit("[bold]SQS Exploration Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Name: {result.get('name', 'N/A')}")
         console.print(f"Description: {result.get('description', 'N/A')}")
@@ -221,7 +221,7 @@ def get_target_concentration(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SQS Target Concentration Details[/bold]"))
+        console.print(Panel.fit("[bold]SQS Target Concentration Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Exploration: {result['exploration']}")
         console.print(f"Element: {result.get('element', 'N/A')}")
@@ -373,7 +373,7 @@ def get_simulation_file(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SQS Simulation File Details[/bold]"))
+        console.print(Panel.fit("[bold]SQS Simulation File Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Exploration: {result['exploration']}")
         console.print(f"Upload ID: {result['user_upload'].get('id')}")

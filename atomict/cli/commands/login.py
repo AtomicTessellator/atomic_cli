@@ -2,7 +2,7 @@ import click
 from rich.console import Console
 
 from ..core.client import APIClient
-from ..core.config import Config, CONFIG_FILE
+from ..core.config import CONFIG_FILE, Config
 
 
 @click.command(name="login",

@@ -1,18 +1,26 @@
 import json
-import os
 import logging
+import os
 
 import requests
 from requests.exceptions import (
-    HTTPError,
     ConnectionError,
+    HTTPError,
     Timeout,
 )
-from tenacity import retry, stop_after_attempt, stop_after_delay, wait_exponential, after_log, retry_if_exception_type, retry_if_exception, before_sleep_log
+from tenacity import (
+    after_log,
+    before_sleep_log,
+    retry,
+    retry_if_exception,
+    retry_if_exception_type,
+    stop_after_attempt,
+    stop_after_delay,
+    wait_exponential,
+)
 
 from atomict.exceptions import APIValidationError, PermissionDenied
 from atomict.utils.tenacity import before_log
-
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +56,7 @@ def get(path: str, api_root: str = None, token: str = None):
         # This is truely hideous, an error can take many forms, not just permission denied
         # This really needs to be cleaned up
         # This hack about the paths is because the task object is special case where it has a legitimate
-        # field called "error" - 
+        # field called "error" -
         # We need to standardize a response type from the server, likely the django rest framework response
         if "error" in resp and resp["error"] is not None and "api/tasks/" not in path:
             raise PermissionDenied(resp["error"])

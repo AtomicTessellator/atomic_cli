@@ -36,7 +36,7 @@ def handle_connection_errors(func):
 class APIClient:
     def __init__(self, token: Optional[str] = None, base_url: str = "https://api.atomictessellator.com"):
         self.base_url = os.getenv("AT_SERVER", base_url)
-        
+
         try:
             parsed_url = urlparse(self.base_url)
             if not all([parsed_url.scheme in ('http', 'https'), parsed_url.netloc]):
@@ -50,7 +50,7 @@ class APIClient:
         except Exception as e:
             console.print(f"[red]URL validation error: {str(e)}[/red]")
             sys.exit(1)
-            
+
         self.params = {"limit": 20}
         self.client = httpx.Client(base_url=self.base_url, timeout=30.0)
         self._token = None
@@ -162,7 +162,7 @@ class APIClient:
         """Make PATCH request"""
         response = self.client.patch(path, json=data)
         return self._handle_response(response)
-    
+
     def login(self, username: str, password: str) -> str:
         """Exchange credentials for an API token, use it for this client and return it.
 

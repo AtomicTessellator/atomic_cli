@@ -2,10 +2,9 @@ import logging
 import os
 import shutil
 
-from atomict.infra.distwork.task import TaskStatus, update_task_status
+from atomict.infra.distwork.task import update_task_status
 from atomict.io.utils import human_filesize
 from atomict.user.files import download_file, upload_single_file
-
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +50,7 @@ def download_workspace(workspace_files, target_directory: str, *, api_root: str 
             destination_dir = os.path.dirname(destination_path)
             if destination_dir:
                 os.makedirs(destination_dir, exist_ok=True)
-            
+
             with open(destination_path, "w") as f:
                 pass # Will create a 0 byte file
         else:

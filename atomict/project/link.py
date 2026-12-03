@@ -1,4 +1,4 @@
-from atomict.api import post, delete
+from atomict.api import delete, post
 
 
 def create_object_link(

@@ -4,7 +4,7 @@ from atomict.api import get, post
 def get_ea_exploration(exploration_id: str, *, api_root: str = None, token: str = None, **params):
     """
     Get EA exploration
-    
+
     Args:
         exploration_id: str - The ID of the exploration
         api_root: str - Optional API root URL (defaults to AT_SERVER env var)
@@ -20,7 +20,7 @@ def get_ea_exploration(exploration_id: str, *, api_root: str = None, token: str 
 def get_ea_exploration_sample(sample_id: str, *, api_root: str = None, token: str = None, **params):
     """
     Get EA exploration sample
-    
+
     Args:
         sample_id: str - The ID of the sample
         api_root: str - Optional API root URL (defaults to AT_SERVER env var)
@@ -36,7 +36,7 @@ def get_ea_exploration_sample(sample_id: str, *, api_root: str = None, token: st
 def get_ea_exploration_samples(exploration_id: str, *, api_root: str = None, token: str = None, **params):
     """
     Get EA exploration samples
-    
+
     Args:
         exploration_id: str - The ID of the exploration
         api_root: str - Optional API root URL (defaults to AT_SERVER env var)
@@ -54,7 +54,7 @@ def get_ea_exploration_samples(exploration_id: str, *, api_root: str = None, tok
 def get_ea_exploration_analysis(analysis_id: str, *, api_root: str = None, token: str = None, **params):
     """
     Get EA exploration analysis
-    
+
     Args:
         analysis_id: str - The ID of the analysis
         api_root: str - Optional API root URL (defaults to AT_SERVER env var)
@@ -70,7 +70,7 @@ def get_ea_exploration_analysis(analysis_id: str, *, api_root: str = None, token
 def get_ea_exploration_analysis_file(analysis_file_id: str, *, api_root: str = None, token: str = None, **params):
     """
     Get EA exploration analysis file
-    
+
     Args:
         analysis_file_id: str - The ID of the analysis file
         api_root: str - Optional API root URL (defaults to AT_SERVER env var)

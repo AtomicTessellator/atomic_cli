@@ -1,4 +1,4 @@
-from atomict.api import get, post, patch
+from atomict.api import get, patch, post
 
 
 def get_kpoint_exploration(simulation_id: str, *, api_root: str = None, token: str = None):

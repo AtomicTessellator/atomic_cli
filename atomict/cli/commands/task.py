@@ -80,7 +80,7 @@ def get(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]Task Details[/bold]"))
+        console.print(Panel.fit("[bold]Task Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Type: {result.get('task_type', 'N/A')}")
         console.print(f"Model Name: {result.get('model_name', 'N/A')}")

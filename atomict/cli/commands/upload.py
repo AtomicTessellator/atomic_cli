@@ -67,7 +67,7 @@ def get(limit: Optional[int], file_type: Optional[str], json_output: bool = Fals
         params["type"] = file_type
 
     client = get_client()
-    
+
     if fetch_all:
         results = client.get_all("/api/user-upload/", params)
     else:

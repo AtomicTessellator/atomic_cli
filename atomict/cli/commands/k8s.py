@@ -45,7 +45,7 @@ def get(
             return
 
         # Format single cluster output
-        console.print(Panel(f"[bold]Kubernetes Cluster Details[/bold]"))
+        console.print(Panel("[bold]Kubernetes Cluster Details[/bold]"))
         console.print(f"ID: {cluster['id']}")
         console.print(f"Name: {cluster.get('name', 'N/A')}")
         console.print(f"Loki URL: {cluster.get('loki_url', 'N/A')}")
@@ -135,7 +135,7 @@ def get_job(
             return
 
         # Format single job output
-        console.print(Panel(f"[bold]K8s Job Details[/bold]"))
+        console.print(Panel("[bold]K8s Job Details[/bold]"))
         console.print(f"ID: {job['id']}")
         console.print(f"Name: {job.get('name', 'N/A')}")
         console.print(f"Status: {job.get('status', 'N/A')}")

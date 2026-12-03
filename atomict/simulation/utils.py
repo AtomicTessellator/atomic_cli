@@ -1,19 +1,18 @@
-from ase import Atoms
-from ase.io import read
-
 import logging
 import os
 
+from ase import Atoms
+from ase.io import read
+
+from atomict.io.fhiaims import read_aims_output
 from atomict.io.formats.atraj import read_atraj
 from atomict.io.formats.tess import read_tess
-from atomict.io.fhiaims import read_aims_output
 from atomict.io.utils import human_filesize
-from atomict.simulation.mlrelax import get_mlrelax, get_mlrelax_files
 from atomict.simulation.fhi_aims import get_simulation as fhi_get_simulation
 from atomict.simulation.fhi_aims import get_simulation_files as fhi_get_simulation_files
+from atomict.simulation.mlrelax import get_mlrelax, get_mlrelax_files
 from atomict.user.files import download_file
 from atomict.user.workspace import download_workspace
-
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +58,7 @@ def fetch_relaxed_geometry(sim: dict, workbench_dir: str, *, api_root: str = Non
     """
     Fetch the relaxed geometry from the simulation
         sim can be any of these: FHIAimsSimulation, MLRelaxation, UserUpload
-    
+
         returns: Atoms object
     """
 
@@ -86,7 +85,7 @@ def fetch_relaxed_geometry(sim: dict, workbench_dir: str, *, api_root: str = Non
         return atoms[-1]
 
     elif sim.get("starting_structure_mlrelax"):
-        
+
         previous_mlrelax = get_mlrelax(sim["starting_structure_mlrelax"]["id"], include_ht=True, api_root=api_root, token=token)
         logger.info(f"Previous MLRelaxation: {previous_mlrelax['id']}")
         files = get_mlrelax_files(previous_mlrelax["id"], api_root=api_root, token=token)
@@ -116,7 +115,7 @@ def fetch_relaxed_geometry(sim: dict, workbench_dir: str, *, api_root: str = Non
         extension = sim["starting_structure_userupload"]["orig_name"].split(".")[-1]
 
         download_file(sim["starting_structure_userupload"]["id"], workbench_dir + f"/geometry.{extension}", api_root=api_root, token=token)
-        
+
         if extension == "atraj":
             atoms, _ = read_atraj(workbench_dir + f"/geometry.{extension}")
         elif extension == "tess":

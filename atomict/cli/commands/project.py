@@ -46,7 +46,7 @@ def get(
             return
 
         # Single project detailed view
-        console.print(Panel(f"[bold]Project Details[/bold]"))
+        console.print(Panel("[bold]Project Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Name: {result.get('name', 'N/A')}")
         console.print(f"Created: {format_datetime(result.get('created_at', 'N/A'))}")
@@ -203,7 +203,7 @@ def get_note(
             console.print_json(data=result)
             return
 
-        console.print(Panel(f"[bold]Project Note Details[/bold]"))
+        console.print(Panel("[bold]Project Note Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Title: {result.get('title', 'N/A')}")
         console.print(f"Project: {result.get('project', 'N/A')}")
@@ -325,7 +325,7 @@ def get_star(
             console.print_json(data=result)
             return
 
-        console.print(Panel(f"[bold]Project Star Details[/bold]"))
+        console.print(Panel("[bold]Project Star Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(
             f"Project: {result['project'].get('name', 'N/A')} ({result['project']['id']})"
@@ -436,7 +436,7 @@ def get_tag(
             console.print_json(data=result)
             return
 
-        console.print(Panel(f"[bold]Project Tag Details[/bold]"))
+        console.print(Panel("[bold]Project Tag Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(
             f"Tag: [{result.get('color', 'white')}]{result.get('tag', 'N/A')}[/{result.get('color', 'white')}]"
@@ -550,7 +550,7 @@ def get_tag_project(
             console.print_json(data=result)
             return
 
-        console.print(Panel(f"[bold]Project Tag Assignment Details[/bold]"))
+        console.print(Panel("[bold]Project Tag Assignment Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(
             f"Project: {result['project'].get('name', 'N/A')} ({result['project']['id']})"
@@ -671,7 +671,7 @@ def get_molecule(
             console.print_json(data=result)
             return
 
-        console.print(Panel(f"[bold]Project Molecule Details[/bold]"))
+        console.print(Panel("[bold]Project Molecule Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Heading: {result.get('heading', 'N/A')}")
         console.print(f"Project: {result['project']}")

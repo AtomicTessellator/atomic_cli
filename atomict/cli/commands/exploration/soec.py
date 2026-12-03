@@ -41,7 +41,7 @@ def get(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]EA Exploration Details[/bold]"))
+        console.print(Panel.fit("[bold]EA Exploration Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Name: {result.get('name', 'N/A')}")
         if result.get("task"):
@@ -230,7 +230,7 @@ def get_sample(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SOEC Sample Details[/bold]"))
+        console.print(Panel.fit("[bold]SOEC Sample Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(
             f"Exploration: {result['exploration'].get('name', 'N/A')} ({result['exploration']['id']})"
@@ -376,7 +376,7 @@ def get_analysis(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SOEC Analysis Details[/bold]"))
+        console.print(Panel.fit("[bold]SOEC Analysis Details[/bold]"))
         console.print(f"ID: {result['id']}")
         # console.print(f"Exploration: {result['exploration'].get('name', 'N/A')} ({result['exploration']['id']})")
         console.print(f"Exploration: {result['exploration']}")
@@ -538,7 +538,7 @@ def get_analysis_file(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SOEC Analysis File Details[/bold]"))
+        console.print(Panel.fit("[bold]SOEC Analysis File Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Analysis: {result['analysis']}")
         console.print(f"File: {result.get('user_upload', {}).get('id')}")

@@ -45,7 +45,7 @@ def get(
             return
 
         # Format single simulation output
-        console.print(Panel(f"[bold]K-point Simulation Details[/bold]"))
+        console.print(Panel("[bold]K-point Simulation Details[/bold]"))
         console.print(f"ID: {simulation['id']}")
         if simulation.get("exploration"):
             console.print(f"Exploration: {simulation['exploration'].get('name', 'N/A')}")
@@ -171,7 +171,7 @@ def get_exploration(
             return
 
         # Format single exploration output
-        console.print(Panel(f"[bold]K-point Exploration Details[/bold]"))
+        console.print(Panel("[bold]K-point Exploration Details[/bold]"))
         console.print(f"ID: {exploration['id']}")
         console.print(f"Name: {exploration.get('name', 'N/A')}")
         console.print(f"Description: {exploration.get('description', 'N/A')}")
@@ -289,7 +289,7 @@ def get_analysis(
             return
 
         # Format single analysis output
-        console.print(Panel(f"[bold]K-point Analysis Details[/bold]"))
+        console.print(Panel("[bold]K-point Analysis Details[/bold]"))
         console.print(f"ID: {analysis['id']}")
         console.print(f"Created: {format_datetime(analysis['created_at'])}")
         if analysis.get("exploration"):
