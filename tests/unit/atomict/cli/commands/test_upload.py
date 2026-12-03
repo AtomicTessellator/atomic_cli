@@ -1,6 +1,7 @@
 import json
 from unittest.mock import MagicMock
 
+import click
 import pytest
 import requests
 from click.testing import CliRunner
@@ -37,7 +38,7 @@ def test_create_uploads_file_with_cli_credentials(fake_post, tmp_path):
     )
 
     assert result.exit_code == 0, result.output
-    assert "upload-1" in result.output
+    assert "upload-1" in click.unstyle(result.output)
     (call,) = fake_post
     assert call["url"] == "https://example.test/user/file_upload/"
     assert call["headers"]["Authorization"] == "Token tok"
@@ -52,7 +53,7 @@ def test_create_json_output(fake_post, tmp_path):
     result = CliRunner().invoke(upload.upload_group, ["create", str(path), "--json-output"])
 
     assert result.exit_code == 0, result.output
-    assert json.loads(result.output) == {"id": "upload-1", "orig_name": "Al.cif"}
+    assert json.loads(click.unstyle(result.output)) == {"id": "upload-1", "orig_name": "Al.cif"}
     assert fake_post[0]["data"] == {"users_name": "Al.cif"}
 
 
