@@ -51,6 +51,7 @@ test = [
 dev = [
     "atomict[test]",
     "ruff~=0.17.0",
+    "ty~=1.1.0",
     "tox>=4.21",
     "tox-uv",
 ]
@@ -79,6 +80,12 @@ ignore = ["E501"]
 [tool.ruff.lint.mccabe]
 max-complexity = 12
 
+[tool.ty.environment]
+python-version = "3.10"
+
+[tool.ty.src]
+include = ["atomict", "tests"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib"]
@@ -90,7 +97,7 @@ filterwarnings = [
 
 [tool.tox]
 requires = ["tox>=4.21"]
-env_list = ["3.10", "3.11", "3.12", "3.13", "lint"]
+env_list = ["3.10", "3.11", "3.12", "3.13", "lint", "typecheck"]
 
 [tool.tox.env_run_base]
 package = "wheel"
@@ -105,3 +112,7 @@ commands = [
 skip_install = true
 deps = ["ruff~=0.17.0"]
 commands = [["ruff", "check", "atomict", "tests"]]
+
+[tool.tox.env.typecheck]
+deps = ["ty~=1.1.0"]
+commands = [["ty", "check"]]

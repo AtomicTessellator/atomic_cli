@@ -319,7 +319,7 @@ class TestFixtureCompatibility:
         """Test reading test.tess fixture from file path."""
         tess_file = fixtures_dir / "test.tess"
         if not tess_file.exists():
-            pytest.skip("test.tess fixture not found")
+            pytest.skip("test.tess fixture not found")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
 
         atoms_list, metadata = read_tess(str(tess_file))
 
@@ -333,7 +333,7 @@ class TestFixtureCompatibility:
         """Test reading test.tess fixture from BytesIO."""
         tess_file = fixtures_dir / "test.tess"
         if not tess_file.exists():
-            pytest.skip("test.tess fixture not found")
+            pytest.skip("test.tess fixture not found")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
 
         # Read file into BytesIO
         with open(tess_file, 'rb') as f:
@@ -351,7 +351,7 @@ class TestFixtureCompatibility:
         """Test that reading fixture as file or bytes produces identical results."""
         tess_file = fixtures_dir / "test.tess"
         if not tess_file.exists():
-            pytest.skip("test.tess fixture not found")
+            pytest.skip("test.tess fixture not found")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
 
         # Read as file
         atoms_file, meta_file = read_tess(str(tess_file))
@@ -373,7 +373,7 @@ class TestFixtureCompatibility:
         """Test reading subset of frames from fixture using BytesIO."""
         tess_file = fixtures_dir / "test.tess"
         if not tess_file.exists():
-            pytest.skip("test.tess fixture not found")
+            pytest.skip("test.tess fixture not found")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
 
         # First, determine how many frames exist
         with open(tess_file, 'rb') as f:
@@ -382,7 +382,7 @@ class TestFixtureCompatibility:
         all_atoms, _ = read_tess(bio)
 
         if len(all_atoms) < 2:
-            pytest.skip("test.tess has fewer than 2 frames")
+            pytest.skip("test.tess has fewer than 2 frames")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
 
         # Read subset
         bio.seek(0)

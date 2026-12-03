@@ -38,7 +38,7 @@ def test_successful_conversion(runner, fixture_path, temp_dir, input_fixture, ou
 
     # Make sure the fixture exists
     if not input_file.exists():
-        pytest.skip(f"Fixture file {input_file} not found")
+        pytest.skip(f"Fixture file {input_file} not found")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
 
     # Run the conversion command
     result = runner.invoke(convert, [str(input_file), str(output_file)])
@@ -87,7 +87,7 @@ def test_unsupported_output_format(runner, fixture_path, temp_dir):
 
     # Skip if fixture doesn't exist
     if not input_file.exists():
-        pytest.skip(f"Fixture file {input_file} not found")
+        pytest.skip(f"Fixture file {input_file} not found")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
 
     result = runner.invoke(convert, [str(input_file), str(output_file)])
 
@@ -105,7 +105,7 @@ def test_read_error(runner, fixture_path, temp_dir, monkeypatch):
 
     # Skip if fixture doesn't exist
     if not input_file.exists():
-        pytest.skip(f"Fixture file {input_file} not found")
+        pytest.skip(f"Fixture file {input_file} not found")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
 
     # Create a mock function that raises an exception
     def mock_read(*args, **kwargs):
@@ -131,7 +131,7 @@ def test_write_error(runner, fixture_path, temp_dir, monkeypatch):
 
     # Skip if fixture doesn't exist
     if not input_file.exists():
-        pytest.skip(f"Fixture file {input_file} not found")
+        pytest.skip(f"Fixture file {input_file} not found")  # ty: ignore[invalid-argument-type, too-many-positional-arguments]
 
     # Create a mock atoms object and read function that returns it
     mock_atoms = object()  # Simple mock atoms object

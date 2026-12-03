@@ -14,7 +14,7 @@ pip install --upgrade setuptools pip wheel
 
 ## Installation for devs
 ```
-# installs pytest, ruff and tox
+# installs pytest, ruff, ty and tox
 pip install -e ".[dev]"
 ```
 
@@ -24,10 +24,11 @@ environment, and runs pytest against the installed copy rather than the
 source folder.
 
 ```
-tox                                           # Python 3.10-3.13, plus lint
+tox                                           # Python 3.10-3.13, plus lint and typecheck
 tox -e 3.12                                   # one Python version
 tox -e 3.12 -- tests/unit/atomict/io -k tess  # extra args go to pytest
 tox -e lint                                   # ruff only
+tox -e typecheck                              # ty only
 ruff check --fix atomict tests                # auto-fix lint findings
 ```
 
