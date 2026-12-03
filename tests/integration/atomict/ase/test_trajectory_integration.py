@@ -1,6 +1,7 @@
 import tempfile
 from pathlib import Path
 
+import ase
 import numpy as np
 import pytest
 

@@ -4,6 +4,8 @@ import sys
 import time
 from typing import List, Tuple
 
+import ase
+
 
 def _resolve_repo_root() -> str:
     here = os.path.abspath(os.path.dirname(__file__))
