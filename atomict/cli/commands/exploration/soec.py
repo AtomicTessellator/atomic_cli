@@ -23,7 +23,7 @@ def soecexploration_group():
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get(
+def get(  # noqa: PLR0912, PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -153,7 +153,7 @@ CALCULATOR_MAP = {
     "--launch", is_flag=True, help="Launch the exploration immediately"
 )
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
-def create(
+def create(  # noqa: PLR0913
     name: Optional[str],
     calculator: str,
     strains: tuple,
@@ -212,7 +212,7 @@ def delete(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_sample(
+def get_sample(  # noqa: PLR0912, PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -309,7 +309,7 @@ def get_sample(
 @click.option("--strain", type=float, help="Strain value applied to the sample")
 @click.option("--matrix", type=int, help="Strain matrix index")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
-def create_sample(
+def create_sample(  # noqa: PLR0913
     exploration: str,
     simulation: Optional[str] = None,
     mlrelax: Optional[str] = None,
@@ -358,7 +358,7 @@ def delete_sample(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_analysis(
+def get_analysis(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -517,7 +517,7 @@ def delete_analysis_file(id: str):
 @click.option("--ordering", help="Field to order results by")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_analysis_file(
+def get_analysis_file(  # noqa: PLR0913
     id: Optional[str] = None,
     analysis: Optional[str] = None,
     file_id: Optional[str] = None,

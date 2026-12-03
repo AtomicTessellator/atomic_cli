@@ -95,7 +95,7 @@ def get(
 @click.option("--ordering", help="Field to order results by")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_upload(
+def get_upload(  # noqa: PLR0913
     id: Optional[str] = None,
     user: Optional[str] = None,
     search: Optional[str] = None,

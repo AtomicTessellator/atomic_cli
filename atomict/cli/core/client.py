@@ -67,7 +67,7 @@ class APIClient:
         self._token = token
         self.client.headers["Authorization"] = f"Token {token}"
 
-    def _handle_response(self, response: httpx.Response) -> Union[List, Dict[str, Any]]:
+    def _handle_response(self, response: httpx.Response) -> Union[List, Dict[str, Any]]:  # noqa: C901, PLR0912
         """Handle API response and common status codes"""
         try:
             response.raise_for_status()

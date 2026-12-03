@@ -15,7 +15,7 @@ console = Console()
 @click.command()
 @click.argument("input_file", required=True)
 @click.argument("output_file", required=True)
-def convert(input_file: str, output_file: str):
+def convert(input_file: str, output_file: str):  # noqa: C901, PLR0911, PLR0912
     """Convert atomic structure files between supported formats (e.g. .xyz, .cif, .traj)."""
     RW_FORMATS = [
         'abinit-in', 'aims', 'bundletrajectory', 'castep-cell', 'castep-geom',

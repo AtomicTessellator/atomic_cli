@@ -27,7 +27,7 @@ def project_group():
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get(
+def get(  # noqa: C901, PLR0912, PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -185,7 +185,7 @@ def delete(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_note(
+def get_note(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -307,7 +307,7 @@ def delete_note(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_star(
+def get_star(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -418,7 +418,7 @@ def delete_star(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_tag(
+def get_tag(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -532,7 +532,7 @@ def delete_tag(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_tag_project(
+def get_tag_project(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -653,7 +653,7 @@ def delete_tag_project(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_molecule(
+def get_molecule(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,

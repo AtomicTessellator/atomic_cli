@@ -82,7 +82,7 @@ def get(path: str, api_root: str = None, token: str = None):
     after=after_log(logger, logging.INFO),
     before_sleep=before_sleep_log(logger, logging.WARNING),
 )
-def post(path: str, payload: dict, files=None, extra_headers=None, api_root: str = None, token: str = None):
+def post(path: str, payload: dict, files=None, extra_headers=None, api_root: str = None, token: str = None):  # noqa: PLR0912, PLR0913
     # Jesus christ this logic needs cleaning up
     extra_headers = extra_headers or {}
     if not files and "Content-Type" not in extra_headers:

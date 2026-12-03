@@ -6,7 +6,7 @@ from ase.calculators.singlepoint import SinglePointCalculator
 from ase.constraints import dict2constraint
 
 
-def atoms_to_dict(atoms_list: List[Atoms], selective: bool = False):
+def atoms_to_dict(atoms_list: List[Atoms], selective: bool = False):  # noqa: C901, PLR0912
     """Extract all properties from ASE Atoms objects into a standardized dictionary.
 
     Parameters:
@@ -196,7 +196,7 @@ def atoms_to_dict(atoms_list: List[Atoms], selective: bool = False):
     return data
 
 
-def dict_to_atoms(data):
+def dict_to_atoms(data):  # noqa: C901, PLR0912
     """Create ASE Atoms objects from a dictionary of properties.
 
     Parameters:

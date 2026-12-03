@@ -3,7 +3,7 @@ import os
 from atomict.api import get, post
 
 
-def upload_single_file(
+def upload_single_file(  # noqa: PLR0913
     full_path: str,
     file_name: str = None,
     project_id: str = None,

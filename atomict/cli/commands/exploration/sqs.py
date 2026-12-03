@@ -23,7 +23,7 @@ def sqs_group():
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get(
+def get(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -140,7 +140,7 @@ def get(
     help="Target concentration in ELEMENT=WEIGHT format (weights must sum to 1.0)",
 )
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
-def create(
+def create(  # noqa: PLR0913
     name: Optional[str],
     description: Optional[str],
     max_size: Optional[int] = None,

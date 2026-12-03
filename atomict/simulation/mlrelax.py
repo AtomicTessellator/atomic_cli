@@ -44,7 +44,7 @@ def associate_user_upload_with_mlrelaxation(
     return result
 
 
-def create_mlrelaxation(
+def create_mlrelaxation(  # noqa: PLR0913
     project_id: str,
     source_geometry_id: str,
     action: SimulationAction,

@@ -2,7 +2,7 @@ from atomict.api import delete, get, post
 from atomict.infra.distwork.task import SimulationAction
 
 
-def create_simulation(
+def create_simulation(  # noqa: PLR0913
     project_id: str,
     control_file: str,
     geometry_file: str,

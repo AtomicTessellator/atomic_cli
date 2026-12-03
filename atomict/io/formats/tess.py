@@ -51,7 +51,7 @@ def _read_tess_header(filename: str) -> Dict[str, Any]:
             mm.close()
 
 
-def _decode_frame(frame_bytes: bytes, header: Dict[str, Any], template_atoms: Optional['Atoms'] = None) -> 'Atoms':
+def _decode_frame(frame_bytes: bytes, header: Dict[str, Any], template_atoms: Optional['Atoms'] = None) -> 'Atoms':  # noqa: C901, PLR0912
 
     import zlib
 
@@ -150,7 +150,7 @@ def _decode_frame(frame_bytes: bytes, header: Dict[str, Any], template_atoms: Op
     atoms_list, _ = dict_to_atoms(frame_dict)
     return atoms_list[0]
 
-def write_tess(
+def write_tess(  # noqa: C901, PLR0912
     atoms: Union['Atoms', List['Atoms']],
     filename: Union[str, IO[bytes], os.PathLike],
     metadata: Optional[Dict] = None,
@@ -260,7 +260,7 @@ def write_tess(
         return out
 
     # Optimized frame serialization - pack only essential per-frame data
-    def _pack_frame(i: int) -> bytes:
+    def _pack_frame(i: int) -> bytes:  # noqa: C901, PLR0912
         # Only pack data that changes between frames
         a = frames_list[i]
         frame_dict = {'positions': positions_list[i]}
@@ -386,7 +386,7 @@ def write_tess(
         f.write(header_start.to_bytes(8, 'little'))
 
 
-def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int]] = None) -> Tuple[List['Atoms'], Dict]:
+def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int]] = None) -> Tuple[List['Atoms'], Dict]:  # noqa: C901, PLR0912
 
     import mmap
 

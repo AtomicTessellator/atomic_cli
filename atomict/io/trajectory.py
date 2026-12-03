@@ -23,7 +23,7 @@ class TrajectoryWriter:
     Frames are written incrementally for .traj and buffered for .atraj/.tess (flushed on close).
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         filename: str,
         mode: str = "w",
@@ -81,7 +81,7 @@ class TrajectoryWriter:
         # match ASE method name for compatibility
         self._description.update(description or {})
 
-    def write(self, atoms: Optional['Atoms'] = None, **kwargs: Any) -> None:
+    def write(self, atoms: Optional['Atoms'] = None, **kwargs: Any) -> None:  # noqa: C901, PLR0912
         """Write a single frame. If atoms is None, uses atoms passed to __init__.
 
         For .traj, delegates to ASE. For .atraj/.tess, buffers frames and writes on close.
@@ -271,7 +271,7 @@ class TrajectoryReader:
         return dict(self._metadata)
 
 
-def Trajectory(filename: str, mode: str = 'r', atoms: Optional['Atoms'] = None, properties: Optional[List[str]] = None, master: Optional[bool] = None, comm: Any = world, **kwargs: Any):
+def Trajectory(filename: str, mode: str = 'r', atoms: Optional['Atoms'] = None, properties: Optional[List[str]] = None, master: Optional[bool] = None, comm: Any = world, **kwargs: Any):  # noqa: PLR0913
     """Factory matching ASE's ase.io.trajectory.Trajectory API.
 
     Returns TrajectoryReader in read mode, TrajectoryWriter otherwise.

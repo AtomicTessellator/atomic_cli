@@ -67,7 +67,7 @@ def download_workspace(workspace_files, target_directory: str, *, api_root: str 
         )
 
 
-def upload_workspace(
+def upload_workspace(  # noqa: PLR0913
     sim,
     associate_function,
     workspace_folder: str,

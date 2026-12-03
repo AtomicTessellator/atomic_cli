@@ -53,7 +53,7 @@ def get_source_geometry(sim: dict, workbench_dir: str, *, api_root: str = None, 
         raise ValueError("No associated input geometry found (simulation.source_geometry)")
 
 
-def fetch_relaxed_geometry(sim: dict, workbench_dir: str, *, api_root: str = None, token: str = None) -> Atoms:
+def fetch_relaxed_geometry(sim: dict, workbench_dir: str, *, api_root: str = None, token: str = None) -> Atoms:  # noqa: PLR0912
 
     """
     Fetch the relaxed geometry from the simulation

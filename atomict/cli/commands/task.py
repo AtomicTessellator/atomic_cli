@@ -59,7 +59,7 @@ def cancel(id: str):
 )
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
-def get(
+def get(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = "-created_at",

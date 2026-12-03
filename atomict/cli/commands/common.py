@@ -4,7 +4,7 @@ from rich.box import ASCII_DOUBLE_HEAD
 from rich.table import Table
 
 
-def create_table(
+def create_table(  # noqa: PLR0913
     columns: List[Tuple[str, str, Optional[Callable]]],
     items: List[dict],
     *,

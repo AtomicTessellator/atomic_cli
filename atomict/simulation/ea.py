@@ -98,7 +98,7 @@ def associate_user_upload_with_ea_exploration(
     )
 
 
-def create_exploration_sample(
+def create_exploration_sample(  # noqa: PLR0913
     exploration_id: str,
     simulation_id: str = None,
     mlrelax_id: str = None,

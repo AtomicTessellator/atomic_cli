@@ -22,7 +22,7 @@ def get_task(task_id: str, *, api_root: str = None, token: str = None):
     return get(f"api/tasks/{task_id}/", api_root=api_root, token=token)
 
 
-def update_task_status(
+def update_task_status(  # noqa: PLR0913
     task_id: str,
     status: TaskStatus = None,
     error_msg: str = None,
