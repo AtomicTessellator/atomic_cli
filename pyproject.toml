@@ -80,7 +80,28 @@ ignore = ["E501"]
 max-complexity = 12
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib"]
+markers = ["slow: performance tests"]
 filterwarnings = [
     "ignore::DeprecationWarning:ase.atom",
     "ignore:.*__array__ implementation doesn't accept a copy keyword.*:DeprecationWarning"
 ]
+
+[tool.tox]
+requires = ["tox>=4.21"]
+env_list = ["3.10", "3.11", "3.12", "3.13", "lint"]
+
+[tool.tox.env_run_base]
+package = "wheel"
+wheel_build_env = ".pkg"
+extras = ["test"]
+commands = [
+    ["python", "-I", "-c", "import atomict, sysconfig; assert atomict.__file__.startswith(sysconfig.get_path('purelib')), atomict.__file__"],
+    ["pytest", { replace = "posargs", extend = true }],
+]
+
+[tool.tox.env.lint]
+skip_install = true
+deps = ["ruff~=0.17.0"]
+commands = [["ruff", "check", "atomict", "tests"]]
