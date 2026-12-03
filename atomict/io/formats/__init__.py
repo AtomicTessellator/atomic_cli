@@ -11,4 +11,4 @@ from atomict.io.formats.traj import (
     write_traj,
 )
 
-__all__ = [read_atraj, write_atraj, read_tess, write_tess, read_traj, write_traj]
+__all__ = ["read_atraj", "write_atraj", "read_tess", "write_tess", "read_traj", "write_traj"]
