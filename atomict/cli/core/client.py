@@ -62,6 +62,10 @@ class APIClient:
         if config and config.token:
             self.set_token(config.token)
 
+    @property
+    def token(self) -> Optional[str]:
+        return self._token
+
     def set_token(self, token: str):
         """Set bearer token"""
         self._token = token

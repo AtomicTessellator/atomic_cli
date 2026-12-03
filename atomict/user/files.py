@@ -7,6 +7,7 @@ def upload_single_file(
     full_path: str,
     file_name: str = None,
     project_id: str = None,
+    description: str = None,
     *,
     api_root: str = None,
     token: str = None,
@@ -18,6 +19,9 @@ def upload_single_file(
 
     if project_id:
         payload['project_id'] = project_id
+
+    if description:
+        payload['users_desc'] = description
 
     # Send bytes, not the open handle: post() retries, and requests reads a
     # handle to EOF on the first attempt, so every retry would upload an
