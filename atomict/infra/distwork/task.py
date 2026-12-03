@@ -1,4 +1,5 @@
 from enum import Enum
+from typing import Optional
 
 from atomict.api import get, patch
 
@@ -18,19 +19,19 @@ class TaskStatus(Enum):
     USER_ABORTED = 6
 
 
-def get_task(task_id: str, *, api_root: str = None, token: str = None):
+def get_task(task_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None):
     return get(f"api/tasks/{task_id}/", api_root=api_root, token=token)
 
 
 def update_task_status(  # noqa: PLR0913
     task_id: str,
-    status: TaskStatus = None,
-    error_msg: str = None,
-    percent: int = None,
-    progress_indeterminate: bool = None,
+    status: Optional[TaskStatus] = None,
+    error_msg: Optional[str] = None,
+    percent: Optional[int] = None,
+    progress_indeterminate: Optional[bool] = None,
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
     **kwargs,
 ):
     payload = dict(kwargs)

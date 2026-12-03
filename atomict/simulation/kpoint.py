@@ -1,7 +1,9 @@
+from typing import Optional
+
 from atomict.api import get, patch, post
 
 
-def get_kpoint_exploration(simulation_id: str, *, api_root: str = None, token: str = None):
+def get_kpoint_exploration(simulation_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """
     Get kpoints for a simulation
     """
@@ -9,7 +11,7 @@ def get_kpoint_exploration(simulation_id: str, *, api_root: str = None, token: s
     return result
 
 
-def update_kpoint_exploration(exploration_id: str, fields: dict, *, api_root: str = None, token: str = None):
+def update_kpoint_exploration(exploration_id: str, fields: dict, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """
     Update KPoint exploration
     """
@@ -17,7 +19,7 @@ def update_kpoint_exploration(exploration_id: str, fields: dict, *, api_root: st
     return result
 
 
-def get_kpoint_simulation_list(exploration_id: str, *, api_root: str = None, token: str = None):
+def get_kpoint_simulation_list(exploration_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """
     Get kpoints for a simulation
     """
@@ -25,7 +27,7 @@ def get_kpoint_simulation_list(exploration_id: str, *, api_root: str = None, tok
     return result
 
 
-def get_kpoint_simulation(simulation_id: str, *, api_root: str = None, token: str = None):
+def get_kpoint_simulation(simulation_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """
     Get KPoint simulation
     """
@@ -38,8 +40,8 @@ def create_kpoint_simulation(
     simulation_id: str,
     k_points: list[float],
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
 ):
     """
     Create KPoint simulation
@@ -57,7 +59,7 @@ def create_kpoint_simulation(
     return result
 
 
-def update_kpoint_simulation(simulation_id: str, fields: dict, *, api_root: str = None, token: str = None):
+def update_kpoint_simulation(simulation_id: str, fields: dict, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """
     Update KPoint simulation
     """
@@ -65,7 +67,7 @@ def update_kpoint_simulation(simulation_id: str, fields: dict, *, api_root: str 
     return result
 
 
-def get_kpoint_analysis(analysis_id: str, *, api_root: str = None, token: str = None):
+def get_kpoint_analysis(analysis_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """
     Get KPoint analysis
     """
@@ -73,7 +75,7 @@ def get_kpoint_analysis(analysis_id: str, *, api_root: str = None, token: str = 
     return result
 
 
-def update_kpoint_analysis(analysis_id: str, fields: dict, *, api_root: str = None, token: str = None):
+def update_kpoint_analysis(analysis_id: str, fields: dict, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """
     Update KPoint analysis
     """

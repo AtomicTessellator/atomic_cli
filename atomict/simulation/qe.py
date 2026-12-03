@@ -1,3 +1,5 @@
+from typing import Optional
+
 from atomict.api import delete, get, post
 
 
@@ -5,8 +7,8 @@ def create_simulation(
     project_id: str,
     input_file: str,
     action: str,
-    name: str = None,
-    description: str = None,
+    name: Optional[str] = None,
+    description: Optional[str] = None,
     **kwargs,
 ) -> dict:
 

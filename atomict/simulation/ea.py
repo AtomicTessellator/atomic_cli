@@ -1,7 +1,9 @@
+from typing import Optional
+
 from atomict.api import get, post
 
 
-def get_ea_exploration(exploration_id: str, *, api_root: str = None, token: str = None, **params):
+def get_ea_exploration(exploration_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None, **params):
     """
     Get EA exploration
 
@@ -17,7 +19,7 @@ def get_ea_exploration(exploration_id: str, *, api_root: str = None, token: str 
     return get(url, api_root=api_root, token=token)
 
 
-def get_ea_exploration_sample(sample_id: str, *, api_root: str = None, token: str = None, **params):
+def get_ea_exploration_sample(sample_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None, **params):
     """
     Get EA exploration sample
 
@@ -33,7 +35,7 @@ def get_ea_exploration_sample(sample_id: str, *, api_root: str = None, token: st
     return get(url, api_root=api_root, token=token)
 
 
-def get_ea_exploration_samples(exploration_id: str, *, api_root: str = None, token: str = None, **params):
+def get_ea_exploration_samples(exploration_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None, **params):
     """
     Get EA exploration samples
 
@@ -51,7 +53,7 @@ def get_ea_exploration_samples(exploration_id: str, *, api_root: str = None, tok
     return get(url, api_root=api_root, token=token)
 
 
-def get_ea_exploration_analysis(analysis_id: str, *, api_root: str = None, token: str = None, **params):
+def get_ea_exploration_analysis(analysis_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None, **params):
     """
     Get EA exploration analysis
 
@@ -67,7 +69,7 @@ def get_ea_exploration_analysis(analysis_id: str, *, api_root: str = None, token
     return get(url, api_root=api_root, token=token)
 
 
-def get_ea_exploration_analysis_file(analysis_file_id: str, *, api_root: str = None, token: str = None, **params):
+def get_ea_exploration_analysis_file(analysis_file_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None, **params):
     """
     Get EA exploration analysis file
 
@@ -87,8 +89,8 @@ def associate_user_upload_with_ea_exploration(
     user_upload_id: str,
     analysis_id: str,
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
 ):
     return post(
         "api/ea-exploration-analysis-file/",
@@ -100,13 +102,13 @@ def associate_user_upload_with_ea_exploration(
 
 def create_exploration_sample(  # noqa: PLR0913
     exploration_id: str,
-    simulation_id: str = None,
-    mlrelax_id: str = None,
-    strain: float = None,
-    matrix: int = None,
+    simulation_id: Optional[str] = None,
+    mlrelax_id: Optional[str] = None,
+    strain: Optional[float] = None,
+    matrix: Optional[int] = None,
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
 ):
     """
     Create an exploration sample

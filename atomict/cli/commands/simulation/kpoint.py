@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 import click
 from rich.console import Console
@@ -125,7 +125,7 @@ def get(  # noqa: PLR0912, PLR0913
 def create(exploration: str, simulation: str, k_points: List[float]):
     """Create a new K-point simulation"""
     client = get_client()
-    data = {
+    data: Dict[str, Any] = {
         "exploration_id": exploration,
         "simulation_id": simulation,
     }

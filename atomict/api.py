@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+from typing import Any, Optional, Union
 
 import requests
 from requests.exceptions import (
@@ -42,7 +43,7 @@ def is_http_5xx_error(exception):
     after=after_log(logger, logging.INFO),
     before_sleep=before_sleep_log(logger, logging.WARNING),
 )
-def get(path: str, api_root: str = None, token: str = None):
+def get(path: str, api_root: Optional[str] = None, token: Optional[str] = None) -> Any:
     api_root = api_root or os.environ.get("AT_SERVER", "https://api.atomictessellator.com")
     token = token or os.environ.get("AT_TOKEN")
     headers = {"Accept": "application/json", "Content-Type": "application/json"}
@@ -86,7 +87,7 @@ def get(path: str, api_root: str = None, token: str = None):
     after=after_log(logger, logging.INFO),
     before_sleep=before_sleep_log(logger, logging.WARNING),
 )
-def post(path: str, payload: dict, files=None, extra_headers=None, api_root: str = None, token: str = None):  # noqa: PLR0912, PLR0913
+def post(path: str, payload: dict, files=None, extra_headers=None, api_root: Optional[str] = None, token: Optional[str] = None) -> Any:  # noqa: PLR0912, PLR0913
     # Jesus christ this logic needs cleaning up
     extra_headers = extra_headers or {}
     if not files and "Content-Type" not in extra_headers:
@@ -94,10 +95,11 @@ def post(path: str, payload: dict, files=None, extra_headers=None, api_root: str
     else:
         headers = {}
 
+    data: Union[dict, str] = payload
     if extra_headers:
         if "Content-Type" in extra_headers:
             headers["Content-Type"] = extra_headers["Content-Type"]
-            payload = json.dumps(payload)
+            data = json.dumps(payload)
         else:
             headers.update(extra_headers)
 
@@ -109,10 +111,10 @@ def post(path: str, payload: dict, files=None, extra_headers=None, api_root: str
 
     if files is not None:
         response = requests.post(
-            f"{api_root}/{path}", data=payload, headers=headers, files=files, timeout=120
+            f"{api_root}/{path}", data=data, headers=headers, files=files, timeout=120
         )
     else:
-        response = requests.post(f"{api_root}/{path}", data=payload, headers=headers, timeout=120)
+        response = requests.post(f"{api_root}/{path}", data=data, headers=headers, timeout=120)
 
     if response.status_code in [requests.codes.ok, requests.codes.created]:
         resp = response.json()
@@ -138,7 +140,7 @@ def post(path: str, payload: dict, files=None, extra_headers=None, api_root: str
     after=after_log(logger, logging.INFO),
     before_sleep=before_sleep_log(logger, logging.WARNING),
 )
-def patch(path: str, payload: dict, api_root: str = None, token: str = None):
+def patch(path: str, payload: dict, api_root: Optional[str] = None, token: Optional[str] = None) -> Any:
     payload_enc = json.dumps(payload)
     headers = {"Content-Type": "application/json"}
 
@@ -173,7 +175,7 @@ def patch(path: str, payload: dict, api_root: str = None, token: str = None):
     after=after_log(logger, logging.INFO),
     before_sleep=before_sleep_log(logger, logging.WARNING),
 )
-def delete(path: str, api_root: str = None, token: str = None):
+def delete(path: str, api_root: Optional[str] = None, token: Optional[str] = None) -> Any:
     headers = {}
 
     api_root = api_root or os.environ.get("AT_SERVER", "https://api.atomictessellator.com")

@@ -1,3 +1,5 @@
+from typing import Optional
+
 from atomict.api import delete, get, post
 from atomict.infra.distwork.task import SimulationAction
 
@@ -7,12 +9,12 @@ def create_simulation(  # noqa: PLR0913
     control_file: str,
     geometry_file: str,
     action: SimulationAction,
-    name: str = None,
-    description: str = None,
-    extra_simulation_kwargs: dict = None,
+    name: Optional[str] = None,
+    description: Optional[str] = None,
+    extra_simulation_kwargs: Optional[dict] = None,
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
 ) -> dict:
 
     if action not in [SimulationAction.SAVE_DRAFT, SimulationAction.LAUNCH]:
@@ -41,7 +43,7 @@ def create_simulation(  # noqa: PLR0913
     return result
 
 
-def get_simulation(simulation_id: str, *, api_root: str = None, token: str = None, **params):
+def get_simulation(simulation_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None, **params):
     """
     Get a FHI aims simulation
     """
@@ -52,7 +54,7 @@ def get_simulation(simulation_id: str, *, api_root: str = None, token: str = Non
     return result
 
 
-def delete_simulation(simulation_id, *, api_root: str = None, token: str = None):
+def delete_simulation(simulation_id, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """
     Delete a FHI aims simulation
     """
@@ -64,8 +66,8 @@ def associate_user_upload_with_fhiaims_simulation(
     user_upload_id: str,
     fhi_simulation_id: str,
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
 ):
     """
     Associate a user upload with a FHI-aims simulation
@@ -79,7 +81,7 @@ def associate_user_upload_with_fhiaims_simulation(
     return result
 
 
-def get_simulation_files(simulation_id: str, *, api_root: str = None, token: str = None):
+def get_simulation_files(simulation_id: str, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """
     Get the files associated with a FHI-aims simulation
     """

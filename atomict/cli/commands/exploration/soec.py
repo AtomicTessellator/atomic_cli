@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Any, Dict, Optional
 
 import click
 from rich.console import Console
@@ -321,7 +321,7 @@ def create_sample(  # noqa: PLR0913
     client = get_client()
     console = Console()
 
-    data = {"exploration_id": exploration}
+    data: Dict[str, Any] = {"exploration_id": exploration}
     if simulation:
         data["simulation_id"] = simulation
     if mlrelax:

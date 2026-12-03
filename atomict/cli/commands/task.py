@@ -1,5 +1,5 @@
 # cli/commands/task.py
-from typing import Optional
+from typing import Any, Dict, Optional
 
 import click
 from rich.console import Console
@@ -72,7 +72,7 @@ def get(  # noqa: PLR0913
     When no ID is provided, lists all tasks with optional filtering and ordering.
     """
     client = get_client()
-    params = {"depth": 2}
+    params: Dict[str, Any] = {"depth": 2}
 
     if id:
         result = client.get(f"/api/tasks/{id}/")

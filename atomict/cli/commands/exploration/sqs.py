@@ -145,7 +145,7 @@ def create(  # noqa: PLR0913
     description: Optional[str],
     max_size: Optional[int] = None,
     cutoffs: Optional[List[float]] = None,
-    source_geometry: str = None,
+    source_geometry: Optional[str] = None,
     target_concentrations: tuple = (),
     json_output: bool = False,
 ):

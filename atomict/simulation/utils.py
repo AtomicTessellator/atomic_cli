@@ -1,5 +1,6 @@
 import logging
 import os
+from typing import Optional
 
 from ase import Atoms
 from ase.io import read
@@ -30,7 +31,7 @@ def _read_geometry_file(filepath: str, extension: str) -> Atoms:
     return atoms
 
 
-def fetch_source_geometry(sim: dict, workbench_dir: str, *, api_root: str = None, token: str = None) -> Atoms:
+def fetch_source_geometry(sim: dict, workbench_dir: str, *, api_root: Optional[str] = None, token: Optional[str] = None) -> Atoms:
     if sim.get("source_geometry"):
         extension = sim["source_geometry"]["orig_name"].split(".")[-1]
         filepath = workbench_dir + f"/geometry.{extension}"
@@ -40,7 +41,7 @@ def fetch_source_geometry(sim: dict, workbench_dir: str, *, api_root: str = None
         raise ValueError("No associated input geometry found (simulation.source_geometry)")
 
 
-def get_source_geometry(sim: dict, workbench_dir: str, *, api_root: str = None, token: str = None) -> Atoms:
+def get_source_geometry(sim: dict, workbench_dir: str, *, api_root: Optional[str] = None, token: Optional[str] = None) -> Atoms:
     """Return the source geometry, reading from disk if already present."""
     if sim.get("source_geometry"):
         extension = sim["source_geometry"]["orig_name"].split(".")[-1]
@@ -53,7 +54,7 @@ def get_source_geometry(sim: dict, workbench_dir: str, *, api_root: str = None, 
         raise ValueError("No associated input geometry found (simulation.source_geometry)")
 
 
-def fetch_relaxed_geometry(sim: dict, workbench_dir: str, *, api_root: str = None, token: str = None) -> Atoms:  # noqa: PLR0912
+def fetch_relaxed_geometry(sim: dict, workbench_dir: str, *, api_root: Optional[str] = None, token: Optional[str] = None) -> Atoms:  # noqa: PLR0912
 
     """
     Fetch the relaxed geometry from the simulation

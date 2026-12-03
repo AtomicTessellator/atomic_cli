@@ -195,8 +195,7 @@ def write_tess(  # noqa: C901, PLR0912
 
     # Pre-extract positions as float32 arrays for all frames
     positions_list = [a.get_positions().astype(np.float32) for a in frames_list]
-    if cell_changes:
-        cells_list = [np.array(a.get_cell(), dtype=np.float32) for a in frames_list]
+    cells_list = [np.array(a.get_cell(), dtype=np.float32) for a in frames_list] if cell_changes else []
 
     # Ensure constant atom count and species across frames for tess format
     first_numbers = np.asarray(frames_list[0].get_atomic_numbers())
@@ -427,8 +426,9 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
 
         if view is None:
             # Try getting buffer (BytesIO)
-            if hasattr(f, 'getbuffer'):
-                view = f.getbuffer()
+            getbuffer = getattr(f, 'getbuffer', None)
+            if callable(getbuffer):
+                view = getbuffer()
                 size = view.nbytes
             else:
                 # Fallback: read all into memory
@@ -473,6 +473,7 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
 
         # Pre-allocate the result list based on requested frames
         atoms_list: List[Optional[Atoms]] = [None] * len(frames_to_load)
+        template_atoms: Optional[Atoms] = None
 
         # Handle format version 4/5 with static data
         if format_version in {4, 5}:
@@ -503,7 +504,7 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
             def _decode(idx_offset: Tuple[int, Tuple[int, int]]) -> Tuple[int, 'Atoms']:
                 orig_idx, (start, length) = idx_offset
                 raw_slice = view[start:start + length]
-                return orig_idx, _decode_frame(raw_slice, header, template_atoms if format_version in {4, 5} else None)
+                return orig_idx, _decode_frame(raw_slice, header, template_atoms)
 
             worker_count = _max_workers(len(filtered_offsets))
             chunk_size = _chunk_size(worker_count)

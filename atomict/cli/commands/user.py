@@ -182,8 +182,7 @@ def download(id: str, output: Optional[str] = None):
             )
 
         filename = result.get("orig_name", f"file-{id}")
-        if not output:
-            output = filename
+        output_path = output or filename
 
         # The file content is base64 encoded in the response
         file_content = result.get("file_content_base64")
@@ -193,9 +192,9 @@ def download(id: str, output: Optional[str] = None):
 
         import base64
 
-        with open(output, "wb") as f:
+        with open(output_path, "wb") as f:
             f.write(base64.b64decode(file_content))
 
-        console.print(f"[green]Successfully downloaded to: {output}[/green]")
+        console.print(f"[green]Successfully downloaded to: {output_path}[/green]")
     except Exception as e:
         click.echo(f"[red]Error downloading file: {str(e)}[/red]", err=True)

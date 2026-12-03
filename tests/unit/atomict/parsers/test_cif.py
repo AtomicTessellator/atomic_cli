@@ -27,6 +27,7 @@ def test_cell_parameters():
 
     assert 'cell_parameters' in cell_info
     params = cell_info['cell_parameters']
+    assert params is not None
 
     # Check all parameters exist and are float
     for param in ['a', 'b', 'c', 'alpha', 'beta', 'gamma']:
@@ -60,6 +61,7 @@ def test_symmetry_info():
 
     assert 'symmetry' in symmetry_info
     sym = symmetry_info['symmetry']
+    assert sym is not None
 
     # GaAs has F-43m space group (216)
     assert sym['space_group_number'] == 216

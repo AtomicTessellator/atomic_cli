@@ -1,10 +1,10 @@
-from typing import TYPE_CHECKING, Dict, List, Union
+from typing import TYPE_CHECKING, Dict, List, Optional, Tuple, Union
 
 if TYPE_CHECKING:
     import ase
 
 
-def write_atraj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, metadata: Dict = None):
+def write_atraj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, metadata: Optional[Dict] = None):
     """Save atoms to a mpv1 file."""
 
     import msgpack
@@ -36,7 +36,7 @@ def write_atraj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, met
         msgpack.pack(traj_data, f, use_bin_type=True)
 
 
-def read_atraj(filename: str) -> Union['ase.Atoms', List['ase.Atoms']]:
+def read_atraj(filename: str) -> Tuple[List['ase.Atoms'], Dict]:
 
     """Load atoms from a mpv1 file."""
     import msgpack

@@ -1,10 +1,10 @@
-from typing import TYPE_CHECKING, Dict, List, Union
+from typing import TYPE_CHECKING, Dict, List, Optional, Union
 
 if TYPE_CHECKING:
     import ase
 
 
-def write_traj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, metadata: Dict = None, properties: List[str] = None):
+def write_traj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, metadata: Optional[Dict] = None, properties: Optional[List[str]] = None):
     """Save atoms to an ASE trajectory file.
 
     Parameters:

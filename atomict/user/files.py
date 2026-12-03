@@ -1,16 +1,17 @@
 import os
+from typing import Optional
 
 from atomict.api import get, post
 
 
 def upload_single_file(  # noqa: PLR0913
     full_path: str,
-    file_name: str = None,
-    project_id: str = None,
-    description: str = None,
+    file_name: Optional[str] = None,
+    project_id: Optional[str] = None,
+    description: Optional[str] = None,
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
 ):
     base_name = os.path.basename(full_path)
     users_name = file_name or base_name
@@ -38,7 +39,7 @@ def upload_single_file(  # noqa: PLR0913
     )
 
 
-def download_file(user_upload_id: str, destination_path: str, *, api_root: str = None, token: str = None):
+def download_file(user_upload_id: str, destination_path: str, *, api_root: Optional[str] = None, token: Optional[str] = None):
     content = get(f"user/file_upload_get/{user_upload_id}/", api_root=api_root, token=token)
 
     # Write the content to the destination path

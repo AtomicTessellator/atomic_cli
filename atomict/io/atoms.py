@@ -1,4 +1,4 @@
-from typing import List
+from typing import Any, Dict, List
 
 import numpy as np
 from ase import Atoms
@@ -23,7 +23,7 @@ def atoms_to_dict(atoms_list: List[Atoms], selective: bool = False):  # noqa: C9
     """
 
     # Create data structure with common properties
-    data = {
+    data: Dict[str, Any] = {
         'n_frames': len(atoms_list),
         'n_atoms': [len(a) for a in atoms_list],
     }
@@ -159,7 +159,7 @@ def atoms_to_dict(atoms_list: List[Atoms], selective: bool = False):  # noqa: C9
         data['calc_results'] = calc_data_list
 
     # Include stress only if present in any frame
-    has_stress = any(hasattr(a, 'stress') and a.stress is not None for a in atoms_list)
+    has_stress = any(getattr(a, 'stress', None) is not None for a in atoms_list)
     if has_stress:
         data['stress'] = [getattr(a, 'stress', np.zeros(6, dtype=np.float32)) for a in atoms_list]
 
@@ -283,7 +283,7 @@ def dict_to_atoms(data):  # noqa: C901, PLR0912
             atoms.set_initial_magnetic_moments(initial_magmoms[i])
 
         if top_mask is not None and i < len(top_mask) and top_mask[i] is not None:
-            atoms.top_mask = np.asarray(top_mask[i], dtype=bool)
+            setattr(atoms, 'top_mask', np.asarray(top_mask[i], dtype=bool))
 
         if constraints is not None and i < len(constraints):
             for c in constraints[i]:
@@ -296,7 +296,7 @@ def dict_to_atoms(data):  # noqa: C901, PLR0912
             atoms.arrays['forces'] = forces[i]
 
         if stress is not None and i < len(stress):
-            atoms.stress = np.array(stress[i], dtype=np.float64).copy()
+            setattr(atoms, 'stress', np.array(stress[i], dtype=np.float64).copy())
 
         # Restore atom info
         if atom_infos is not None and i < len(atom_infos):

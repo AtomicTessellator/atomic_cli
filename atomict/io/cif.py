@@ -2,6 +2,7 @@ import logging
 
 import ase.io
 import spglib
+from ase import Atoms
 from pymatgen.core import Structure
 from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 
@@ -11,16 +12,16 @@ logger = logging.getLogger(__name__)
 class CIFAnalyzer:
     def __init__(self, file_path):
         self.file_path = file_path
-        self.atoms = None
-        self._load_structure()
+        self.atoms = self._load_structure()
 
-    def _load_structure(self):
+    def _load_structure(self) -> Atoms:
         try:
-            self.atoms = ase.io.read(self.file_path, format='cif')
-            if self.atoms is None:
-                raise ValueError('Could not parse CIF file structure')
+            atoms = ase.io.read(self.file_path, format='cif')
         except Exception as e:
             raise ValueError(f'Not a valid CIF file: {str(e)}')
+        if not isinstance(atoms, Atoms):
+            raise ValueError('Not a valid CIF file: Could not parse CIF file structure')
+        return atoms
 
     def analyze(self):
         """Performs complete analysis of the CIF structure"""

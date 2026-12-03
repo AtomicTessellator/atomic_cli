@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Union
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Union, overload
 
 if TYPE_CHECKING:
     from ase import Atoms
@@ -40,7 +40,7 @@ class TrajectoryWriter:
         Parameters mirror ASE's writer; extra kwargs configure tess compression and metadata.
         """
         # Deferred imports to avoid hard dependency during import time
-        from ase import Atoms  # type: ignore
+        from ase import Atoms
 
         if mode not in {"w", "a"}:
             raise ValueError('mode must be "w" or "a".')
@@ -52,6 +52,7 @@ class TrajectoryWriter:
         self.comm = comm
         self.master = (comm.rank == 0) if master is None else bool(master)
         self._description: Dict[str, Any] = dict(metadata or {})
+        self._buffer: List[Atoms] = []
 
         # Backend selection by extension
         lower = filename.lower()
@@ -60,13 +61,9 @@ class TrajectoryWriter:
             from ase.io.trajectory import TrajectoryWriter as _ASEWriter
 
             self._backend = _ASEWriter(filename, mode=mode, atoms=atoms, properties=properties, master=self.master, comm=comm)
-            self._backend_is_ase = True
-            self._buffer: Optional[List[Atoms]] = None
         else:
             # Buffer frames and flush on close for msgpack-based formats
             self._backend = None
-            self._backend_is_ase = False
-            self._buffer = []
             # Tess config
             self._tess_compression = tess_compression
             self._tess_compression_level = int(tess_compression_level)
@@ -86,19 +83,17 @@ class TrajectoryWriter:
 
         For .traj, delegates to ASE. For .atraj/.tess, buffers frames and writes on close.
         """
-        from ase import Atoms  # type: ignore
+        from ase import Atoms
 
         image: Optional[Atoms] = atoms if atoms is not None else self.atoms_default
         if image is None:
             raise ValueError("No Atoms provided to write() and no default atoms set.")
 
-        if self._backend_is_ase:
+        if self._backend is not None:
             # Pass through calculator properties if provided in kwargs, ASE handles it
             self._backend.write(image, **kwargs)
         else:
             # Buffer plain ASE Atoms; handle OptimizableAtoms or wrappers
-            from ase import Atoms  # type: ignore
-
             plain: Optional[Atoms] = None
             if isinstance(image, Atoms):
                 plain = image
@@ -145,7 +140,7 @@ class TrajectoryWriter:
 
     def close(self) -> None:
         """Flush buffered frames and/or close backend."""
-        if self._backend_is_ase:
+        if self._backend is not None:
             self._backend.close()
             return
 
@@ -188,9 +183,9 @@ class TrajectoryWriter:
         self._buffer = []
 
     def __len__(self) -> int:
-        if self._backend_is_ase:
+        if self._backend is not None:
             return self.comm.sum_scalar(len(self._backend))
-        return len(self._buffer or [])
+        return len(self._buffer)
 
 
 class TrajectoryReader:
@@ -247,6 +242,12 @@ class TrajectoryReader:
         if self._backend_is_ase and self._backend is not None:
             return len(self._backend)
         return len(self._frames or [])
+
+    @overload
+    def __getitem__(self, i: int) -> 'Atoms': ...
+
+    @overload
+    def __getitem__(self, i: slice) -> List['Atoms']: ...
 
     def __getitem__(self, i: Union[int, slice]) -> Union['Atoms', List['Atoms']]:
         if isinstance(i, slice):

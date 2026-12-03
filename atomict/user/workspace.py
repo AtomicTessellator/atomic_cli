@@ -1,6 +1,7 @@
 import logging
 import os
 import shutil
+from typing import Optional
 
 from atomict.infra.distwork.task import update_task_status
 from atomict.io.utils import human_filesize
@@ -24,7 +25,7 @@ def clear_workspace(sim, base_path: str = "./workspace"):
         shutil.rmtree(target_dir)
 
 
-def download_workspace(workspace_files, target_directory: str, *, api_root: str = None, token: str = None):
+def download_workspace(workspace_files, target_directory: str, *, api_root: Optional[str] = None, token: Optional[str] = None):
     """Download a workspace to a target directory
 
     Args:
@@ -73,8 +74,8 @@ def upload_workspace(  # noqa: PLR0913
     workspace_folder: str,
     starting_percent: int = 80,
     *,
-    api_root: str = None,
-    token: str = None,
+    api_root: Optional[str] = None,
+    token: Optional[str] = None,
 ):
     """
     Uploads a workspace folder to the Atomic platform, and associates the uploaded files with the given simulation.

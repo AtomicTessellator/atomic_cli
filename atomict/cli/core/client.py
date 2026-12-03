@@ -4,7 +4,7 @@ import logging
 import os
 import sys
 from functools import wraps
-from typing import Any, Dict, Iterator, List, Optional, Union
+from typing import Any, Dict, Iterator, List, Optional
 from urllib.parse import urlparse
 
 import httpx
@@ -67,7 +67,7 @@ class APIClient:
         self._token = token
         self.client.headers["Authorization"] = f"Token {token}"
 
-    def _handle_response(self, response: httpx.Response) -> Union[List, Dict[str, Any]]:  # noqa: C901, PLR0912
+    def _handle_response(self, response: httpx.Response) -> Any:  # noqa: C901, PLR0912
         """Handle API response and common status codes"""
         try:
             response.raise_for_status()
@@ -192,8 +192,9 @@ class APIClient:
     ) -> Iterator[Dict[str, Any]]:
         """Handle paginated responses"""
         params = params or {}
-        while path:
-            response = self.get(path, params)
+        next_path: Optional[str] = path
+        while next_path:
+            response = self.get(next_path, params)
             if isinstance(response, list):
                 raise RuntimeError(
                     "Not supported. Please contact support with this error."
@@ -201,10 +202,10 @@ class APIClient:
             elif isinstance(response, dict):
                 for result in response.get("results", []):
                     yield result
-                path = response.get("next")
+                next_path = response.get("next")
                 # If there's a next page, convert full URL back to path
-                if path:
-                    path = path.replace(self.base_url, "")
+                if next_path:
+                    next_path = next_path.replace(self.base_url, "")
                 params = {}  # Clear params for subsequent requests
             else:
                 break
