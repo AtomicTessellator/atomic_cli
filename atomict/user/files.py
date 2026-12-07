@@ -37,8 +37,10 @@ _JSON = {"Content-Type": "application/json"}
 def _put_file(url: str, full_path: str) -> None:
     # Fresh handle per attempt so a retry re-sends the whole file. No auth
     # header: the URL is presigned and extra headers would break the signature.
+    # The read timeout only starts once the body is sent (urllib3 sends under the
+    # connect timeout), so it bounds a stalled response, not the upload length.
     with open(full_path, "rb") as f:
-        response = requests.put(url, data=f, timeout=(10, None))
+        response = requests.put(url, data=f, timeout=(10, 300))
     # A 403 is not fatal: complete answers 404 if nothing was stored.
     if response.status_code != requests.codes.forbidden:
         response.raise_for_status()

@@ -158,7 +158,7 @@ def test_large_file_uses_init_put_complete(direct, upload_path):
     assert put[1] == "http://s3.invalid/obj?sig=1"
     assert put[2] == CONTENT and put[5] is True
     assert "Authorization" not in (put[3] or {})
-    assert put[4] == (10, None)
+    assert put[4] == (10, 300)
     assert complete[1].endswith("user/file_upload_complete/")
     assert json.loads(complete[2]) == {"token": "tok"}
     assert complete[3]["Content-Type"] == "application/json"
