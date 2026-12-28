@@ -1,15 +1,14 @@
-import os
-from pathlib import Path
-import tempfile
 import importlib.util
-import pytest
+import tempfile
+from pathlib import Path
 
+import pytest
 
 # Skip all tests in this module if msgpack dependencies are missing
 pytest.importorskip("msgpack")
 pytest.importorskip("msgpack_numpy")
 
-from atomict.io.formats.tess import write_tess, read_tess
+from atomict.io.formats.tess import read_tess, write_tess
 
 
 @pytest.fixture
@@ -24,8 +23,8 @@ def _have_lz4() -> bool:
 
 def _make_simple_atoms():
     # Create a tiny diatomic system with a simple cubic cell
-    from ase import Atoms
     import numpy as np
+    from ase import Atoms
 
     positions = np.array([
         [0.0, 0.0, 0.0],
@@ -70,7 +69,6 @@ def test_roundtrip_single_frame(temp_dir, compression):
 
 
 def test_roundtrip_multi_frame_same_cell(temp_dir):
-    from ase import Atoms
     import numpy as np
 
     base = _make_simple_atoms()
@@ -110,7 +108,6 @@ def test_roundtrip_multi_frame_changing_cell(temp_dir):
 
 
 def test_read_subset_frames_with_indices(temp_dir):
-    import numpy as np
 
     frames = []
     for i in range(6):

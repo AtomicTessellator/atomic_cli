@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 import click
 from rich.console import Console
@@ -25,7 +25,7 @@ def kpoint_group():
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get(
+def get(  # noqa: PLR0912, PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -41,11 +41,11 @@ def get(
     if id:
         simulation = client.get(f"/api/kpoint-simulation/{id}/")
         if json_output:
-            console.print_json(data=simulation, params=params)
+            console.print_json(data=simulation)
             return
 
         # Format single simulation output
-        console.print(Panel(f"[bold]K-point Simulation Details[/bold]"))
+        console.print(Panel("[bold]K-point Simulation Details[/bold]"))
         console.print(f"ID: {simulation['id']}")
         if simulation.get("exploration"):
             console.print(f"Exploration: {simulation['exploration'].get('name', 'N/A')}")
@@ -125,7 +125,7 @@ def get(
 def create(exploration: str, simulation: str, k_points: List[float]):
     """Create a new K-point simulation"""
     client = get_client()
-    data = {
+    data: Dict[str, Any] = {
         "exploration_id": exploration,
         "simulation_id": simulation,
     }
@@ -152,7 +152,7 @@ def delete(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_exploration(
+def get_exploration(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -171,7 +171,7 @@ def get_exploration(
             return
 
         # Format single exploration output
-        console.print(Panel(f"[bold]K-point Exploration Details[/bold]"))
+        console.print(Panel("[bold]K-point Exploration Details[/bold]"))
         console.print(f"ID: {exploration['id']}")
         console.print(f"Name: {exploration.get('name', 'N/A')}")
         console.print(f"Description: {exploration.get('description', 'N/A')}")
@@ -271,7 +271,7 @@ def delete_exploration(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_analysis(
+def get_analysis(  # noqa: PLR0912, PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -289,7 +289,7 @@ def get_analysis(
             return
 
         # Format single analysis output
-        console.print(Panel(f"[bold]K-point Analysis Details[/bold]"))
+        console.print(Panel("[bold]K-point Analysis Details[/bold]"))
         console.print(f"ID: {analysis['id']}")
         console.print(f"Created: {format_datetime(analysis['created_at'])}")
         if analysis.get("exploration"):

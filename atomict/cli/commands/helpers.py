@@ -22,8 +22,10 @@ def get_status_string(status_code: Optional[int]) -> str:
     return status_map.get(status_code, "N/A")
 
 
-def format_datetime(dt_str: str) -> str:
+def format_datetime(dt_str: Optional[str]) -> str:
     """Format datetime string for display"""
+    if dt_str is None:
+        return "N/A"
     try:
         dt = datetime.fromisoformat(dt_str.replace("Z", "+00:00"))
         return dt.strftime("%Y-%m-%d %H:%M:%S")
@@ -46,7 +48,7 @@ def create_detail_table(
     return table
 
 
-def format_task_status(task: Dict[str, Any]) -> Table:
+def format_task_status(task: Dict[str, Any]) -> Optional[Table]:
     """Format task information into a table"""
     if not task:
         return None
@@ -65,10 +67,7 @@ def format_task_status(task: Dict[str, Any]) -> Table:
     }
 
     for label, field in fields.items():
-        if callable(field):
-            value = field(task)
-        else:
-            value = task.get(field, "N/A")
+        value = field(task) if callable(field) else task.get(field, "N/A")
         task_info.add_row(label, str(value))
 
     return task_info

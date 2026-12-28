@@ -34,7 +34,7 @@ def get(id: Optional[str] = None, json_output: bool = False):
             click.echo(json.dumps(result, indent=2))
             return
 
-        console.print(Panel(f"[bold]Organization Details[/bold]"))
+        console.print(Panel("[bold]Organization Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Name: {result.get('name', 'N/A')}")
 

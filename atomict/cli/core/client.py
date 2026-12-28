@@ -1,9 +1,10 @@
 # cli/core/client.py
+import contextlib
 import logging
 import os
 import sys
 from functools import wraps
-from typing import Any, Dict, Iterator, List, Optional, Union
+from typing import Any, Dict, Iterator, List, Optional
 from urllib.parse import urlparse
 
 import httpx
@@ -34,9 +35,9 @@ def handle_connection_errors(func):
 
 
 class APIClient:
-    def __init__(self, config: Config = None, base_url: str = "https://api.atomictessellator.com"):
+    def __init__(self, token: Optional[str] = None, base_url: str = "https://api.atomictessellator.com"):
         self.base_url = os.getenv("AT_SERVER", base_url)
-        
+
         try:
             parsed_url = urlparse(self.base_url)
             if not all([parsed_url.scheme in ('http', 'https'), parsed_url.netloc]):
@@ -50,24 +51,23 @@ class APIClient:
         except Exception as e:
             console.print(f"[red]URL validation error: {str(e)}[/red]")
             sys.exit(1)
-            
+
         self.params = {"limit": 20}
         self.client = httpx.Client(base_url=self.base_url, timeout=30.0)
-        self.username = None
-        self.password = None
         self._token = None
-        if config and config.username and config.password:
-            self.username = config.username
-            self.password = config.password
-        if config and config.token:
-            self.set_token(config.token)
+        if token:
+            self.set_token(token)
+
+    @property
+    def token(self) -> Optional[str]:
+        return self._token
 
     def set_token(self, token: str):
         """Set bearer token"""
         self._token = token
         self.client.headers["Authorization"] = f"Token {token}"
 
-    def _handle_response(self, response: httpx.Response) -> Union[List, Dict[str, Any]]:
+    def _handle_response(self, response: httpx.Response) -> Any:  # noqa: C901, PLR0912
         """Handle API response and common status codes"""
         try:
             response.raise_for_status()
@@ -89,10 +89,8 @@ class APIClient:
             sys.exit(1)
         except httpx.HTTPStatusError as e:
             error_data = {}
-            try:
+            with contextlib.suppress(ValueError):
                 error_data = e.response.json()
-            except ValueError:
-                pass
 
             # TODO: standardize error message responses
             if isinstance(error_data, dict):
@@ -163,11 +161,30 @@ class APIClient:
         """Make PATCH request"""
         response = self.client.patch(path, json=data)
         return self._handle_response(response)
-    
-    @handle_connection_errors
-    def auth(self, username: Union[str, None] = None, password: Union[str, None] = None) -> None:
-        """ Login via username and password """
-        return self.post("api-auth/", {"username": username or self.username, "password": password or self.password})
+
+    def login(self, username: str, password: str) -> str:
+        """Exchange credentials for an API token, use it for this client and return it.
+
+        Exits with an error message if the server does not issue a token.
+        """
+        response = self.post("api-auth/", {"username": username, "password": password})
+
+        redirect = response.get("redirect")
+        if redirect:
+            console.print(
+                f"[yellow]Login needs to be completed in a browser ({redirect}): {self.base_url}/login[/yellow]"
+            )
+            sys.exit(1)
+
+        token = response.get("token")
+        if not token:
+            console.print(
+                "[red]✗ Failed to authenticate (no token returned). Please check your credentials and/or environment variables.[/red]"
+            )
+            sys.exit(1)
+
+        self.set_token(token)
+        return token
 
     @handle_connection_errors
     def paginate(
@@ -175,8 +192,9 @@ class APIClient:
     ) -> Iterator[Dict[str, Any]]:
         """Handle paginated responses"""
         params = params or {}
-        while path:
-            response = self.get(path, params)
+        next_path: Optional[str] = path
+        while next_path:
+            response = self.get(next_path, params)
             if isinstance(response, list):
                 raise RuntimeError(
                     "Not supported. Please contact support with this error."
@@ -184,10 +202,10 @@ class APIClient:
             elif isinstance(response, dict):
                 for result in response.get("results", []):
                     yield result
-                path = response.get("next")
+                next_path = response.get("next")
                 # If there's a next page, convert full URL back to path
-                if path:
-                    path = path.replace(self.base_url, "")
+                if next_path:
+                    next_path = next_path.replace(self.base_url, "")
                 params = {}  # Clear params for subsequent requests
             else:
                 break
@@ -198,24 +216,12 @@ class APIClient:
 
 
 def get_client() -> APIClient:
-    """Get a configured API client instance"""
+    """Return a client using the saved token, logging in and saving a new token if there is none."""
     config = Config()
-    client = APIClient(config=config)
+    client = APIClient(token=config.token)
 
-    if client._token:
-        return client
-    
-    config.ensure_auth()
-    client.set_auth(config.username, config.password)
-    response = client.auth()
-    token = response.get("token")
-    if token:
-        config.save_token(token)
-        client.set_token(token)
-    else:
-        console.print(
-            "[red]✗ Failed to authenticate (no token returned). Please check your credentials and/or environment variables.[/red]"
-        )
-        sys.exit(1)
+    if not client.token:
+        username, password = config.credentials()
+        config.save_token(client.login(username, password))
 
     return client

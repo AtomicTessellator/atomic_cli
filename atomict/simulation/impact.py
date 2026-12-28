@@ -12,10 +12,10 @@ def get_impact_simulation(id: str, **params):
     # Build query string from parameters
     query_string = '&'.join(f"{k}={v}" for k, v in params.items())
     base_url = f"api/impact-simulation/{id}/"
-    
+
     # Add query string if we have parameters
     url = f"{base_url}?{query_string}" if query_string else base_url
-    
+
     result = get(url)
     return result
 

@@ -54,7 +54,7 @@ def qe_group():
 )
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get(
+def get(  # noqa: C901, PLR0912, PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -195,7 +195,7 @@ def get(
     help="Immediately launch the simulation after creating it (default: DRAFT)",
 )
 @click.option("--json-output", is_flag=True, help="Output created simulation as JSON")
-def create(
+def create(  # noqa: PLR0913
     project: str,
     name: Optional[str],
     description: Optional[str],
@@ -304,7 +304,7 @@ def delete(id: str):
 )
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_files(
+def get_files(  # noqa: C901, PLR0912, PLR0913
     id: Optional[str] = None,
     simulation: Optional[str] = None,
     search: Optional[str] = None,

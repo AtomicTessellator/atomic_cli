@@ -23,7 +23,7 @@ def sqs_group():
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get(
+def get(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -41,7 +41,7 @@ def get(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SQS Exploration Details[/bold]"))
+        console.print(Panel.fit("[bold]SQS Exploration Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Name: {result.get('name', 'N/A')}")
         console.print(f"Description: {result.get('description', 'N/A')}")
@@ -140,12 +140,12 @@ def get(
     help="Target concentration in ELEMENT=WEIGHT format (weights must sum to 1.0)",
 )
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
-def create(
+def create(  # noqa: PLR0913
     name: Optional[str],
     description: Optional[str],
     max_size: Optional[int] = None,
     cutoffs: Optional[List[float]] = None,
-    source_geometry: str = None,
+    source_geometry: Optional[str] = None,
     target_concentrations: tuple = (),
     json_output: bool = False,
 ):
@@ -221,7 +221,7 @@ def get_target_concentration(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SQS Target Concentration Details[/bold]"))
+        console.print(Panel.fit("[bold]SQS Target Concentration Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Exploration: {result['exploration']}")
         console.print(f"Element: {result.get('element', 'N/A')}")
@@ -373,7 +373,7 @@ def get_simulation_file(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]SQS Simulation File Details[/bold]"))
+        console.print(Panel.fit("[bold]SQS Simulation File Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Exploration: {result['exploration']}")
         console.print(f"Upload ID: {result['user_upload'].get('id')}")

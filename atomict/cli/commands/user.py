@@ -40,7 +40,7 @@ def get(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]User Details[/bold]"))
+        console.print(Panel.fit("[bold]User Details[/bold]"))
         console.print(f"Username: {result.get('username', 'N/A')}")
         console.print(f"Email: {result.get('email', 'N/A')}")
         console.print(f"First Name: {result.get('first_name', 'N/A')}")
@@ -95,7 +95,7 @@ def get(
 @click.option("--ordering", help="Field to order results by")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_upload(
+def get_upload(  # noqa: PLR0913
     id: Optional[str] = None,
     user: Optional[str] = None,
     search: Optional[str] = None,
@@ -115,7 +115,7 @@ def get_upload(
             console.print_json(data=result)
             return
 
-        console.print(Panel.fit(f"[bold]User Upload Details[/bold]"))
+        console.print(Panel.fit("[bold]User Upload Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"File Name: {result.get('orig_name', 'N/A')}")
         console.print(f"Size: {result.get('size', 'N/A')} bytes")
@@ -176,14 +176,13 @@ def download(id: str, output: Optional[str] = None):
     client = get_client()
 
     try:
-        with console.status(f"[bold blue]Downloading file..."):
+        with console.status("[bold blue]Downloading file..."):
             result = client.get(
                 f"/api/user-upload/{id}/", params={"include_content": "true"}
             )
 
         filename = result.get("orig_name", f"file-{id}")
-        if not output:
-            output = filename
+        output_path = output or filename
 
         # The file content is base64 encoded in the response
         file_content = result.get("file_content_base64")
@@ -193,9 +192,9 @@ def download(id: str, output: Optional[str] = None):
 
         import base64
 
-        with open(output, "wb") as f:
+        with open(output_path, "wb") as f:
             f.write(base64.b64decode(file_content))
 
-        console.print(f"[green]Successfully downloaded to: {output}[/green]")
+        console.print(f"[green]Successfully downloaded to: {output_path}[/green]")
     except Exception as e:
         click.echo(f"[red]Error downloading file: {str(e)}[/red]", err=True)

@@ -27,7 +27,7 @@ def project_group():
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get(
+def get(  # noqa: C901, PLR0912, PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -46,7 +46,7 @@ def get(
             return
 
         # Single project detailed view
-        console.print(Panel(f"[bold]Project Details[/bold]"))
+        console.print(Panel("[bold]Project Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Name: {result.get('name', 'N/A')}")
         console.print(f"Created: {format_datetime(result.get('created_at', 'N/A'))}")
@@ -185,7 +185,7 @@ def delete(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_note(
+def get_note(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -203,7 +203,7 @@ def get_note(
             console.print_json(data=result)
             return
 
-        console.print(Panel(f"[bold]Project Note Details[/bold]"))
+        console.print(Panel("[bold]Project Note Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Title: {result.get('title', 'N/A')}")
         console.print(f"Project: {result.get('project', 'N/A')}")
@@ -307,7 +307,7 @@ def delete_note(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_star(
+def get_star(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -325,7 +325,7 @@ def get_star(
             console.print_json(data=result)
             return
 
-        console.print(Panel(f"[bold]Project Star Details[/bold]"))
+        console.print(Panel("[bold]Project Star Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(
             f"Project: {result['project'].get('name', 'N/A')} ({result['project']['id']})"
@@ -418,7 +418,7 @@ def delete_star(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_tag(
+def get_tag(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -436,7 +436,7 @@ def get_tag(
             console.print_json(data=result)
             return
 
-        console.print(Panel(f"[bold]Project Tag Details[/bold]"))
+        console.print(Panel("[bold]Project Tag Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(
             f"Tag: [{result.get('color', 'white')}]{result.get('tag', 'N/A')}[/{result.get('color', 'white')}]"
@@ -532,7 +532,7 @@ def delete_tag(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_tag_project(
+def get_tag_project(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -550,7 +550,7 @@ def get_tag_project(
             console.print_json(data=result)
             return
 
-        console.print(Panel(f"[bold]Project Tag Assignment Details[/bold]"))
+        console.print(Panel("[bold]Project Tag Assignment Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(
             f"Project: {result['project'].get('name', 'N/A')} ({result['project']['id']})"
@@ -646,125 +646,6 @@ def delete_tag_project(id: str):
     console.print(f"[green]Removed tag assignment {id}[/green]")
 
 
-# These methods seem to be web frontend specifc
-
-# @project.command()
-# @click.argument('id', required=False)
-# @click.option('--search', help='Search term')
-# @click.option('--ordering', help='Field to order results by')
-# @click.option('--filter', 'filters', multiple=True, help='Filter in format field=value')
-# @click.option('--json-output', is_flag=True, help='Output in JSON format')
-# @click.option('--all', 'fetch_all', is_flag=True, help='Fetch all results')
-# def get_workbench_layout(id: Optional[str] = None, search: Optional[str] = None,
-#                         ordering: Optional[str] = None, filters: tuple = (),
-#                         json_output: bool = False, fetch_all: bool = False):
-#     """Get project workbench layout details or list all layouts"""
-#     client = get_client()
-#     console = Console()
-
-#     if id:
-#         result = client.get(f'/api/project-workbench-layout/{id}/')
-#         if json_output:
-#             console.print_json(data=result)
-#             return
-
-#         console.print(Panel(f"[bold]Project Workbench Layout Details[/bold]"))
-#         console.print(f"ID: {result['id']}")
-#         console.print(f"Project: {result['project'].get('name', 'N/A')} ({result['project']['id']})")
-#         console.print(f"Name: {result.get('name', 'N/A')}")
-#         console.print(f"Created: {format_datetime(result.get('created_at'))}")
-#         console.print(f"Updated: {format_datetime(result.get('updated_at'))}")
-#         if result.get('layout'):
-#             console.print("\n[bold]Layout Data[/bold]")
-#             console.print_json(data=result['layout'])
-#     else:
-#         params = {}
-#         if search is not None:
-#             params['search'] = search
-#         if ordering:
-#             params['ordering'] = ordering
-
-#         for f in filters:
-#             try:
-#                 field, value = f.split('=', 1)
-#                 params[field] = value
-#             except ValueError:
-#                 console.print(f"[red]Invalid filter format: {f}. Use field=value[/red]")
-#                 return
-
-#         if fetch_all:
-#             results = client.get_all('/api/project-workbench-layout/', params=params)
-#         else:
-#             results = client.get('/api/project-workbench-layout/', params=params)
-
-#         if json_output:
-#             console.print_json(data=results)
-#             return
-
-#         columns = [
-#             ("ID", "id", None),
-#             ("Project", "project", lambda x: x.get('name') if isinstance(x, dict) else None),
-#             ("Name", "name", None),
-#             ("Created", "created_at", format_datetime),
-#             ("Updated", "updated_at", format_datetime),
-#         ]
-
-#         items, footer_string = get_pagination_info(results)
-
-#         if not items:
-#             console.print(f"[white]No layouts found with the given criteria:[/white]\n[green]{params}")
-#             return
-
-#         table = create_table(
-#             columns=columns,
-#             items=items,
-#             title="Project Workbench Layouts",
-#             caption=footer_string
-#         )
-
-#         console.print(table)
-
-
-# @project.command()
-# @click.option('--project', required=True, help='Project ID')
-# @click.option('--name', required=True, help='Layout name')
-# @click.option('--layout', required=True, help='Layout data (JSON string)')
-# @click.option('--json-output', is_flag=True, help='Output in JSON format')
-# def create_workbench_layout(project: str, name: str, layout: str, json_output: bool = False):
-#     """Create a new project workbench layout"""
-#     client = get_client()
-#     console = Console()
-
-#     try:
-#         layout_data = json.loads(layout)
-#     except json.JSONDecodeError:
-#         console.print("[red]Invalid JSON format for layout data[/red]")
-#         return
-
-#     data = {
-#         'project': project,
-#         'name': name,
-#         'layout': layout_data
-#     }
-
-#     result = client.post('/api/project-workbench-layout/', data=data)
-
-#     if json_output:
-#         console.print_json(data=result)
-#     else:
-#         console.print(f"[green]Created workbench layout '{name}' for project {project}[/green]")
-
-
-# @project.command()
-# @click.argument('id')
-# def delete_workbench_layout(id: str):
-#     """Delete a project workbench layout"""
-#     client = get_client()
-#     client.delete(f'/api/project-workbench-layout/{id}/')
-#     console = Console()
-#     console.print(f"[green]Deleted workbench layout {id}[/green]")
-
-
 @project_group.command()
 @click.argument("id", required=False)
 @click.option("--search", help="Search term")
@@ -772,7 +653,7 @@ def delete_tag_project(id: str):
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_molecule(
+def get_molecule(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -790,7 +671,7 @@ def get_molecule(
             console.print_json(data=result)
             return
 
-        console.print(Panel(f"[bold]Project Molecule Details[/bold]"))
+        console.print(Panel("[bold]Project Molecule Details[/bold]"))
         console.print(f"ID: {result['id']}")
         console.print(f"Heading: {result.get('heading', 'N/A')}")
         console.print(f"Project: {result['project']}")

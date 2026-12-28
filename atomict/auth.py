@@ -39,7 +39,7 @@ def resolve_token() -> str:
     user = os.environ.get("AT_USER")
     passw = os.environ.get("AT_PASS")
 
-    if None in [user, passw]:
+    if user is None or passw is None:
         raise ValueError(
             "AT_TOKEN not set and user and password also not set AT_USER, AT_PASS"
         )

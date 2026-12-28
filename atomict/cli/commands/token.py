@@ -1,7 +1,7 @@
 import click
 from rich.console import Console
 
-from ..core.config import Config, CONFIG_FILE
+from ..core.config import CONFIG_FILE, Config
 
 
 @click.command(name="token",
@@ -9,7 +9,7 @@ from ..core.config import Config, CONFIG_FILE
 def _token():
     config = Config()
     console = Console()
-    
+
     if config.token:
         console.print(f"[green]Current token:[/green] {config.token}")
     else:

@@ -26,7 +26,7 @@ def k8s_group():
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get(
+def get(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -45,7 +45,7 @@ def get(
             return
 
         # Format single cluster output
-        console.print(Panel(f"[bold]Kubernetes Cluster Details[/bold]"))
+        console.print(Panel("[bold]Kubernetes Cluster Details[/bold]"))
         console.print(f"ID: {cluster['id']}")
         console.print(f"Name: {cluster.get('name', 'N/A')}")
         console.print(f"Loki URL: {cluster.get('loki_url', 'N/A')}")
@@ -116,7 +116,7 @@ def get(
 @click.option("--filter", "filters", multiple=True, help="Filter in format field=value")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.option("--all", "fetch_all", is_flag=True, help="Fetch all results")
-def get_job(
+def get_job(  # noqa: PLR0913
     id: Optional[str] = None,
     search: Optional[str] = None,
     ordering: Optional[str] = None,
@@ -135,7 +135,7 @@ def get_job(
             return
 
         # Format single job output
-        console.print(Panel(f"[bold]K8s Job Details[/bold]"))
+        console.print(Panel("[bold]K8s Job Details[/bold]"))
         console.print(f"ID: {job['id']}")
         console.print(f"Name: {job.get('name', 'N/A')}")
         console.print(f"Status: {job.get('status', 'N/A')}")
@@ -194,18 +194,3 @@ def get_job(
         )
 
         console.print(table)
-
-
-# TBD: not supported
-# @k8s.command()
-@click.argument("id")
-def logs(id: str):
-    """Stream logs from a K8s job"""
-    client = get_client()
-
-    try:
-        # TODO:
-        for log_line in client.stream(f"/api/k8s-job/{id}/logs/"):
-            console.print(log_line.get("message", ""))
-    except KeyboardInterrupt:
-        console.print("\n[yellow]Stopped log streaming[/yellow]")

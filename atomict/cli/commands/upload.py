@@ -8,6 +8,7 @@ from atomict.cli.commands.common import create_table
 from atomict.cli.commands.helpers import format_datetime
 from atomict.cli.core.client import get_client
 from atomict.cli.core.utils import get_pagination_info
+from atomict.user.files import upload_single_file
 
 console = Console()
 
@@ -18,35 +19,38 @@ def upload_group():
     pass
 
 
-# TBD: not currently supported via API
-# @upload.command()
-# @click.argument('file_path', type=click.Path(exists=True))
-# @click.option('--type', 'file_type', help='Type of file being uploaded')
-# @click.option('--description', help='Description of the file')
-# def create(file_path: str, file_type: Optional[str], description: Optional[str]):
-#     """Upload a new file"""
-#     from atomict.cli.core.client import get_client
+@upload_group.command()
+@click.argument("file_path", type=click.Path(exists=True, dir_okay=False))
+@click.option("--name", help="Display name for the upload (default: the file name)")
+@click.option("--description", help="Description of the file")
+@click.option("--project", "project_id", help="Project ID to associate the upload with")
+@click.option("--json-output", is_flag=True, help="Output in JSON format")
+def create(
+    file_path: str,
+    name: Optional[str] = None,
+    description: Optional[str] = None,
+    project_id: Optional[str] = None,
+    json_output: bool = False,
+):
+    """Upload a file"""
+    client = get_client()
 
-#     client = get_client()
-#     path = Path(file_path)
+    result = upload_single_file(
+        file_path,
+        file_name=name,
+        project_id=project_id,
+        description=description,
+        api_root=client.base_url,
+        token=client.token,
+    )
+    upload = result["UserUpload"]
 
-#     with Progress() as progress:
-#         task = progress.add_task(f"Uploading {path.name}...", total=path.stat().st_size)
+    if json_output:
+        console.print_json(data=upload)
+        return
 
-#         # Implementation would depend on your API's upload endpoint
-#         # This is a placeholder for the upload logic
-#         with open(path, 'rb') as f:
-#             data = {
-#                 'file': f,
-#                 'type': file_type,
-#                 'description': description
-#             }
-#             result = client.post('/api/user-upload/', data)
-
-#         progress.update(task, completed=path.stat().st_size)
-
-#     console.print(f"[green]Successfully uploaded {path.name}[/green]")
-#     console.print(f"Upload ID: {result['id']}")
+    console.print(f"[green]Uploaded {upload['orig_name']}[/green]")
+    console.print(f"Upload ID: {upload['id']}")
 
 
 @upload_group.command()
@@ -63,7 +67,7 @@ def get(limit: Optional[int], file_type: Optional[str], json_output: bool = Fals
         params["type"] = file_type
 
     client = get_client()
-    
+
     if fetch_all:
         results = client.get_all("/api/user-upload/", params)
     else:

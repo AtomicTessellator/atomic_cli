@@ -1,7 +1,7 @@
-from concurrent.futures import ThreadPoolExecutor
-from typing import Dict, List, Optional, Tuple, Union, TYPE_CHECKING, Any, cast, IO
 import contextlib
 import os
+from concurrent.futures import ThreadPoolExecutor
+from typing import IO, TYPE_CHECKING, Any, Dict, List, Optional, Tuple, Union, cast
 
 if TYPE_CHECKING:
     from ase import Atoms
@@ -20,7 +20,7 @@ def _chunk_size(max_workers: int) -> int:
 def _parse_tess_header(mm: Any, file_size: int) -> Dict[str, Any]:
     import msgpack
     import msgpack_numpy as m
-    
+
     # Enable numpy array deserialization for header contents that may include numpy arrays
     m.patch()
 
@@ -51,15 +51,17 @@ def _read_tess_header(filename: str) -> Dict[str, Any]:
             mm.close()
 
 
-def _decode_frame(frame_bytes: bytes, header: Dict[str, Any], template_atoms: Optional['Atoms'] = None) -> 'Atoms':
+def _decode_frame(frame_bytes: bytes, header: Dict[str, Any], template_atoms: Optional['Atoms'] = None) -> 'Atoms':  # noqa: C901, PLR0912
 
+    import zlib
+
+    import lz4.block
     import msgpack
     import msgpack_numpy as m
-    from atomict.io.atoms import dict_to_atoms
     from ase import Atoms
     from ase.calculators.singlepoint import SinglePointCalculator
-    import zlib
-    import lz4.block
+
+    from atomict.io.atoms import dict_to_atoms
 
     # Enable numpy array deserialization for any numpy contents
     m.patch()
@@ -148,7 +150,7 @@ def _decode_frame(frame_bytes: bytes, header: Dict[str, Any], template_atoms: Op
     atoms_list, _ = dict_to_atoms(frame_dict)
     return atoms_list[0]
 
-def write_tess(
+def write_tess(  # noqa: C901, PLR0912
     atoms: Union['Atoms', List['Atoms']],
     filename: Union[str, IO[bytes], os.PathLike],
     metadata: Optional[Dict] = None,
@@ -156,20 +158,18 @@ def write_tess(
     compression_level: int = 0,
 ) -> None:
 
+    import zlib
+
+    import lz4.block
     import msgpack
     import msgpack_numpy as m
-    from ase import Atoms
-    import zlib
-    import lz4.block
     import numpy as np
+    from ase import Atoms
 
     # Enable numpy array serialization
     m.patch()
 
-    if isinstance(atoms, Atoms):
-        frames_list = [atoms]
-    else:
-        frames_list = list(atoms)
+    frames_list = [atoms] if isinstance(atoms, Atoms) else list(atoms)
 
     compression_mode = (compression or 'none').lower()
     if compression_mode not in {'none', 'zlib', 'lz4'}:
@@ -192,11 +192,10 @@ def write_tess(
         not np.allclose(np.array(a.get_cell(), dtype=np.float32), first_cell, rtol=1e-6)
         for a in frames_list[1:20]  # Sample first 20 frames
     )
-    
+
     # Pre-extract positions as float32 arrays for all frames
     positions_list = [a.get_positions().astype(np.float32) for a in frames_list]
-    if cell_changes:
-        cells_list = [np.array(a.get_cell(), dtype=np.float32) for a in frames_list]
+    cells_list = [np.array(a.get_cell(), dtype=np.float32) for a in frames_list] if cell_changes else []
 
     # Ensure constant atom count and species across frames for tess format
     first_numbers = np.asarray(frames_list[0].get_atomic_numbers())
@@ -258,9 +257,9 @@ def write_tess(
             else:
                 out[k] = v
         return out
-    
-    # Optimized frame serialization - pack only essential per-frame data  
-    def _pack_frame(i: int) -> bytes:
+
+    # Optimized frame serialization - pack only essential per-frame data
+    def _pack_frame(i: int) -> bytes:  # noqa: C901, PLR0912
         # Only pack data that changes between frames
         a = frames_list[i]
         frame_dict = {'positions': positions_list[i]}
@@ -298,27 +297,20 @@ def write_tess(
             frame_dict['custom_arrays'] = custom_arrays
         return cast(bytes, msgpack.packb(frame_dict, use_bin_type=True))
 
-    if isinstance(filename, (str, os.PathLike)):
-        f_ctx = open(filename, 'wb', buffering=1024*1024)
-        f_to_close = True
-    else:
-        f_ctx = filename
-        f_to_close = False
-
     with contextlib.ExitStack() as stack:
-        if f_to_close:
-            f = stack.enter_context(f_ctx)
+        if isinstance(filename, (str, os.PathLike)):
+            f = stack.enter_context(open(filename, 'wb', buffering=1024*1024))
         else:
-            f = f_ctx
+            f = filename
 
         frame_offsets: List[Tuple[int, int]] = []
         uncompressed_lengths: List[int] = []
         if compression_mode == 'zlib' or compression_mode == 'lz4':
             # Pre-pack all frames (fast operation)
             packed_frames = [_pack_frame(i) for i in range(len(frames_list))]
-            
+
             worker_count = _max_workers(len(packed_frames))
-            
+
             def _compress_frame(packed: bytes) -> bytes:
                 if compression_mode == 'zlib':
                     return zlib.compress(packed, compression_level)
@@ -330,7 +322,7 @@ def write_tess(
 
             with ThreadPoolExecutor(max_workers=worker_count) as executor:
                 compressed_frames = list(executor.map(_compress_frame, packed_frames))
-            
+
             # Write all compressed frames
             for packed, compressed in zip(packed_frames, compressed_frames):
                 f.write(compressed)
@@ -344,16 +336,16 @@ def write_tess(
             current = initial
             for i in range(len(frames_list)):
                 packed = _pack_frame(i)
-                l = len(packed)
+                frame_len = len(packed)
                 f.write(packed)
-                frame_offsets.append((current, l))
-                current += l
+                frame_offsets.append((current, frame_len))
+                current += frame_len
 
         # Store static data in header (data that's the same for all frames)
         first_frame = frames_list[0]
         symbols = first_frame.get_chemical_symbols()
         symbols_idx = np.array([unique_symbols_lookup[s] for s in symbols], dtype=np.uint16)
-        
+
         # Write header
         header_dict: Dict[str, Any] = {
             'format_version': 5,
@@ -393,62 +385,50 @@ def write_tess(
         f.write(header_start.to_bytes(8, 'little'))
 
 
-def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int]] = None) -> Tuple[List['Atoms'], Dict]:
+def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int]] = None) -> Tuple[List['Atoms'], Dict]:  # noqa: C901, PLR0912
 
-    import msgpack
-    import msgpack_numpy as m
-    from atomict.io.atoms import dict_to_atoms
-    from ase import Atoms
     import mmap
-    import zlib
-    import lz4.block
-    import numpy as np
-    from ase.calculators.singlepoint import SinglePointCalculator
+
+    import msgpack_numpy as m
+    from ase import Atoms
 
     # Enable numpy array deserialization
     m.patch()
 
-    # Manage file context
-    if isinstance(filename, (str, os.PathLike)):
-        f_ctx = open(filename, 'rb')
-        f_to_close = True
-    else:
-        f_ctx = filename
-        f_to_close = False
-
     with contextlib.ExitStack() as stack:
-        if f_to_close:
-            f = stack.enter_context(f_ctx)
+        if isinstance(filename, (str, os.PathLike)):
+            f = stack.enter_context(open(filename, 'rb'))
         else:
-            f = f_ctx
+            f = filename
 
         # Determine view and size
         mm: Any = None
         view: Any = None
         size: int = 0
-        
+
         # Try mmap first (efficient for large files)
         if hasattr(f, 'fileno'):
             try:
                 mm = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
                 stack.callback(mm.close)
-                
+
                 # Advise the kernel we'll read sequentially
                 if hasattr(mm, 'madvise'):
                     import mmap as mmap_module
                     if hasattr(mmap_module, 'MADV_SEQUENTIAL'):
                         mm.madvise(mmap_module.MADV_SEQUENTIAL)
-                
+
                 view = mm
                 size = mm.size()
             except Exception:
                 # Fallback if mmap fails (e.g. pipe)
                 pass
-        
+
         if view is None:
             # Try getting buffer (BytesIO)
-            if hasattr(f, 'getbuffer'):
-                view = f.getbuffer()
+            getbuffer = getattr(f, 'getbuffer', None)
+            if callable(getbuffer):
+                view = getbuffer()
                 size = view.nbytes
             else:
                 # Fallback: read all into memory
@@ -493,18 +473,15 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
 
         # Pre-allocate the result list based on requested frames
         atoms_list: List[Optional[Atoms]] = [None] * len(frames_to_load)
+        template_atoms: Optional[Atoms] = None
 
         # Handle format version 4/5 with static data
         if format_version in {4, 5}:
             static_data = header.get('static_data', {})
-            unique_symbols = header['unique_symbols']
-            symbols_idx = static_data['symbols']
-            symbols = [unique_symbols[i] for i in symbols_idx]
             numbers = static_data['numbers']
             masses = static_data['masses']
             pbc = static_data['pbc']
             static_cell = static_data.get('cell')
-            cell_changes = static_data.get('cell_changes', True)
             static_tags = static_data.get('tags')
             static_init_charges = static_data.get('initial_charges')
             static_init_magmoms = static_data.get('initial_magmoms')
@@ -520,10 +497,6 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
                 template_atoms.set_initial_charges(static_init_charges)
             if static_init_magmoms is not None:
                 template_atoms.set_initial_magnetic_moments(static_init_magmoms)
-        else:
-            convert = dict_to_atoms
-            static_data = None
-            cell_changes = True
 
         # Process frames with minimal overhead
         if len(filtered_offsets) > 0:
@@ -531,7 +504,7 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
             def _decode(idx_offset: Tuple[int, Tuple[int, int]]) -> Tuple[int, 'Atoms']:
                 orig_idx, (start, length) = idx_offset
                 raw_slice = view[start:start + length]
-                return orig_idx, _decode_frame(raw_slice, header, template_atoms if format_version in {4, 5} else None)
+                return orig_idx, _decode_frame(raw_slice, header, template_atoms)
 
             worker_count = _max_workers(len(filtered_offsets))
             chunk_size = _chunk_size(worker_count)
@@ -543,5 +516,5 @@ def read_tess(filename: Union[str, IO[bytes]], frames_indices: Optional[List[int
                         executor.map(_decode, offset_chunk), start=0
                     ):
                         atoms_list[chunk_start + result_idx] = atoms
-    
+
     return cast(List[Atoms], atoms_list), metadata

@@ -1,7 +1,9 @@
+from typing import Optional
+
 from atomict.api import delete, get, post
 
 
-def create_project(name: str, description: str = None) -> dict:
+def create_project(name: str, description: Optional[str] = None) -> dict:
 
     payload = {
         "name": name,

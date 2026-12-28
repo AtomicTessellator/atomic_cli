@@ -4,7 +4,6 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-
 # Skip if msgpack dependencies are missing
 pytest.importorskip("msgpack")
 pytest.importorskip("msgpack_numpy")
@@ -12,7 +11,7 @@ pytest.importorskip("msgpack_numpy")
 from ase import Atoms
 from ase.calculators.singlepoint import SinglePointCalculator
 
-from atomict.io.formats.tess import write_tess, read_tess
+from atomict.io.formats.tess import read_tess, write_tess
 
 
 @pytest.fixture

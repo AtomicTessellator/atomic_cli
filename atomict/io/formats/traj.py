@@ -1,12 +1,12 @@
-from typing import Union, List, Dict, TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict, List, Optional, Union
 
 if TYPE_CHECKING:
     import ase
 
 
-def write_traj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, metadata: Dict = None, properties: List[str] = None):
+def write_traj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, metadata: Optional[Dict] = None, properties: Optional[List[str]] = None):
     """Save atoms to an ASE trajectory file.
-    
+
     Parameters:
     atoms: Single Atoms object or list of Atoms objects to write
     filename: Output trajectory filename
@@ -14,16 +14,13 @@ def write_traj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, meta
     properties: List of calculator properties to save (e.g., ['energy', 'forces', 'stress'])
                 If None, all available properties are saved
     """
-    
-    from ase.io.trajectory import TrajectoryWriter
+
     from ase import Atoms
-    
+    from ase.io.trajectory import TrajectoryWriter
+
     # Single atoms case - convert to list
-    if isinstance(atoms, Atoms):
-        atoms_list = [atoms]
-    else:
-        atoms_list = atoms
-    
+    atoms_list = [atoms] if isinstance(atoms, Atoms) else atoms
+
     # Use TrajectoryWriter for better control over properties
     with TrajectoryWriter(filename, mode='w', properties=properties) as traj:
         for atoms_frame in atoms_list:
@@ -39,12 +36,12 @@ def write_traj(atoms: Union['ase.Atoms', List['ase.Atoms']], filename: str, meta
 
 def read_traj(filename: str) -> tuple[List['ase.Atoms'], Dict]:
     """Load atoms from an ASE trajectory file."""
-    
+
     from ase.io.trajectory import TrajectoryReader
-    
+
     atoms_list = []
     metadata = {}
-    
+
     # Read trajectory using TrajectoryReader for better control
     with TrajectoryReader(filename) as traj:
         for atoms_frame in traj:
@@ -52,5 +49,5 @@ def read_traj(filename: str) -> tuple[List['ase.Atoms'], Dict]:
             # Extract metadata from the first frame's info
             if not metadata and atoms_frame.info:
                 metadata = dict(atoms_frame.info)
-    
+
     return atoms_list, metadata
