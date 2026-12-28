@@ -21,7 +21,10 @@ from atomict.utils.tenacity import before_log
 logger = logging.getLogger(__name__)
 
 # Files larger than this go straight to storage, bypassing the 100 MB request limit.
-DIRECT_UPLOAD_THRESHOLD = 64 * 1024**2
+try:
+    DIRECT_UPLOAD_THRESHOLD = int(os.getenv("DIRECT_UPLOAD_THRESHOLD", 64 * 1024**2))
+except ValueError:
+    raise ValueError("DIRECT_UPLOAD_THRESHOLD must be an integer")
 
 _JSON = {"Content-Type": "application/json"}
 
